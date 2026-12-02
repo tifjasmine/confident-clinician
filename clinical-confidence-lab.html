@@ -228,7 +228,7 @@
     .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:24px;width:min(100%,1100px);margin:0 auto}
     .footer-title{font:500 17px "Cormorant Garamond",serif;letter-spacing:.08em;text-transform:uppercase}
     .footer-links{display:flex;flex-wrap:wrap;gap:18px;color:rgba(255,255,255,.45);font-size:11px}
-    /* Black Friday banner (hides itself after founding spots close) */
+    /* December special banner (on through Dec 31, then the page flips to the waitlist) */
     .bf-banner{display:block;text-align:center;color:#fff;padding:12px 16px;background:linear-gradient(90deg,#863824,#B4532F,#863824);background-size:200% 100%;animation:bfshine 6s linear infinite;font-size:15px;line-height:1.4}
     .bf-banner b{display:inline-block;margin-right:8px;border-radius:999px;background:#fff;color:#863824;padding:3px 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;vertical-align:1px}
     .bf-banner u{font-weight:700;text-underline-offset:3px;white-space:nowrap}
@@ -277,7 +277,7 @@
   <meta property="og:image:alt" content="The Confident Clinician logo">
 </head>
 <body>
-  <a class="bf-banner" href="/lab-video#join" data-bf hidden><b>Black Friday</b>🔥 Only <strong>10 founding spots</strong> · Week 1 for just <strong>$37</strong> · <u>Claim yours →</u></a>
+  <a class="bf-banner" href="/lab-video#join" data-bf hidden><b>December special</b>Week 1 of the Lab for just <strong>$37</strong> · Start today · <u>Get started →</u></a>
   <nav class="nav" aria-label="Primary navigation">
     <a class="brand" href="/">The Confident Clinician</a>
     <div class="nav-links">
@@ -298,10 +298,10 @@
         <p class="hero-subheadline">The 4-Week Clinical Confidence Lab helps newer therapists practice how to notice what matters, choose a next step, and adjust as a session unfolds.</p>
         <p class="hero-lede">Across four self-paced weeks, you’ll work through short lessons, fictional cases, structured drills, and practical tools. Instead of collecting more interventions, you’ll practice the thinking that helps you decide when and how to use what you already know.</p>
         <div class="hero-actions">
-          <a class="button" href="/lab-video#join" data-bf-cta>Claim a founding spot</a>
+          <a class="button" href="/lab-video#join" data-bf-cta>Start Week 1 for $37</a>
           <a class="button outline" href="/lab-video">Watch the video</a>
         </div>
-        <p class="offer-pill" data-bf-pill><b>Black Friday:</b> only 10 founding spots · Week 1 for $37 · opens December 1</p>
+        <p class="offer-pill" data-bf-pill><b>December special:</b> Week 1 for $37 · instant access · through December 31</p>
         <p class="offer-pill" data-after-pill hidden><b>The full Lab opens January 1.</b> Join the waitlist to hear first.</p>
       </div>
       <div class="hero-image">
@@ -357,7 +357,7 @@
           <figure class="screen"><div class="phone"><img src="/assets/optimized/lab/lab-voice-session.jpg" alt="A spoken practice session with Dana, an ER nurse" loading="lazy" width="600" height="1300"></div><figcaption><h3>Say it out loud</h3><p>A spoken session with Dana, a fictional client who responds to your exact words.</p></figcaption></figure>
           <figure class="screen"><div class="phone"><img src="/assets/optimized/lab/lab-profile.jpg" alt="Your Clinical Confidence Profile at the end of Week 1" loading="lazy" width="600" height="1300"></div><figcaption><h3>Leave with a plan</h3><p>Your Clinical Confidence Profile: your Pull, your go-to lines, and your next 7 days.</p></figcaption></figure>
         </div>
-        <div class="inside-cta"><a class="button" href="/lab-video#join">Claim a founding spot</a><small data-bf-pill>10 spots · Week 1 for $37 · opens December 1</small></div>
+        <div class="inside-cta"><a class="button" href="/lab-video#join">Start Week 1 for $37</a><small data-bf-pill>December special · instant access · through December 31</small></div>
       </div>
     </section>
 
@@ -532,7 +532,7 @@
 
   <script>
     (function () {
-      var on = Date.now() < Date.parse("2026-12-02T05:00:00Z");
+      var on = Date.now() < Date.parse("2027-01-01T05:00:00Z");
       var b = document.querySelector("[data-bf]"); if (b) b.hidden = !on;
       document.querySelectorAll("[data-bf-pill]").forEach(function (e) { e.hidden = !on; });
       var a = document.querySelector("[data-after-pill]"); if (a) a.hidden = on;
