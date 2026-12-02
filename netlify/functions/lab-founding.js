@@ -60,7 +60,8 @@ exports.handler = async event => {
       return json(200, { ok: true });
     }
     if (b.action === "reserve") {
-      const r = await F.reserve({ email, first, source });
+      const dec = F.decOfferOpen() && String(source).startsWith(F.PAGE_DEC_SOURCE);
+      const r = await F.reserve({ email, first, source: dec ? source : source, noCap: dec });
       if (r.full) return json(200, { ok: false, full: true, message: "All 10 founding spots are saved. Join the waitlist below and you’ll hear first if a spot opens up." });
       return json(200, { ok: true, already: !!r.already, paid: !!r.paid, pay: r.paid ? "" : F.payPath(r.id) });
     }

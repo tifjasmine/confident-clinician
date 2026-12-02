@@ -21,7 +21,8 @@ const CHALLENGE_SOURCE = "5-Day Practice Challenge";
 const DEC_CLOSES_AT = Date.parse(process.env.LAB_DEC_OFFER_CLOSES || "2027-01-01T05:00:00Z"); /* end of Dec 31, Eastern */
 const decOfferOpen = () => Date.now() < DEC_CLOSES_AT;
 const QUIZ_SOURCE = "Stuck Spot Quiz";
-const DEC_SOURCES = [CHALLENGE_SOURCE, QUIZ_SOURCE]; /* both funnels get the December $37 Week 1 offer */
+const PAGE_DEC_SOURCE = "December special"; /* the Lab video page during December */
+const DEC_SOURCES = [CHALLENGE_SOURCE, QUIZ_SOURCE, PAGE_DEC_SOURCE]; /* both funnels get the December $37 Week 1 offer */
 const isDecOffer = row => DEC_SOURCES.some(src => String(row?.fields?.["Came from"] || "").includes(src)) && decOfferOpen();
 const TEST_EMAILS = ["studentpreview@theconfidentclinician.me"];
 
@@ -178,4 +179,4 @@ const foundingNotOpenYet = cohort => String(cohort || "") === COHORT && Date.now
 
 const payPath = id => `/.netlify/functions/lab-founding?pay=${id}`;
 
-module.exports = { CHALLENGE_SOURCE, QUIZ_SOURCE, DEC_CLOSES_AT, decOfferOpen, isDecOffer, payPath, PRICE_ID, PRODUCT, TOTAL, COHORT, OPENS_AT, PAY_CLOSES_AT, text, cleanEmail, isTest, spotsLeft, paidCount, reserve, getRow, setCheckoutId, checkout, stripe, markPaid, joinWaitlist, sessionIsFounding, foundingNotOpenYet };
+module.exports = { CHALLENGE_SOURCE, QUIZ_SOURCE, PAGE_DEC_SOURCE, DEC_CLOSES_AT, decOfferOpen, isDecOffer, payPath, PRICE_ID, PRODUCT, TOTAL, COHORT, OPENS_AT, PAY_CLOSES_AT, text, cleanEmail, isTest, spotsLeft, paidCount, reserve, getRow, setCheckoutId, checkout, stripe, markPaid, joinWaitlist, sessionIsFounding, foundingNotOpenYet };

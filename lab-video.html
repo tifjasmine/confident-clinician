@@ -157,7 +157,7 @@
       .btn{width:100%}
       .card{padding:24px}
     }
-    /* Black Friday hype banner: shows Nov 27 through the end of Dec 1 (when founding spots close), then hides itself */
+    /* December special banner: shows through Dec 31 (Eastern), then hides itself */
     .bf-banner{display:block;text-decoration:none;color:#fff;text-align:center;padding:12px 16px;background:linear-gradient(90deg,#863824,#B4532F,#863824);background-size:200% 100%;animation:bfshine 6s linear infinite;font-size:15px;line-height:1.4}
     .bf-banner b{letter-spacing:.12em;text-transform:uppercase;font-size:13px;display:inline-block;background:#fff;color:#863824;border-radius:999px;padding:3px 10px;margin-right:8px;vertical-align:1px}
     .bf-banner u{text-underline-offset:3px;font-weight:700;white-space:nowrap}
@@ -169,7 +169,7 @@
   <meta property="og:image:alt" content="The Confident Clinician logo">
 </head>
 <body>
-  <a class="bf-banner" href="#join" data-bf hidden><b>Black Friday</b>🔥 Only <strong>10 founding spots</strong> · Week 1 for just <strong>$37</strong> · <u>Claim yours →</u></a>
+  <a class="bf-banner" href="#join" data-bf hidden><b>December special</b>Week 1 of the Lab for just <strong>$37</strong> · Start today · <u>Get started →</u></a>
   <div class="wrap">
     <nav class="nav">
       <a class="brand" href="/">The Confident Clinician</a>
@@ -179,7 +179,7 @@
 
   <div class="wrap" id="bought" hidden>
     <div class="bought" data-bought-full hidden><h2>You're in! 🎉</h2><p>Your payment went through. Set up your account with the email you used at checkout, and you can start right away.</p><a class="btn" href="/course/lab/#setup" data-track="account">Set up my account</a></div>
-    <div class="bought" data-bought-founding hidden><h2>You’re one of the 10<span data-first></span>! 🎉</h2><p>Your payment went through and your founding spot is yours. Week 1 opens <b>December 1</b>. Watch your email for everything you need to get started.</p></div>
+    <div class="bought" data-bought-founding hidden><h2>You’re in<span data-first></span>! 🎉</h2><p>Your payment went through, and Week 1 is open now. Set up your account with the email you used at checkout, and you can start right away. I also emailed you the steps.</p><a class="btn" href="/course/lab/#setup" data-track="account">Set up my account</a></div>
   </div>
 
   <header class="hero">
@@ -190,10 +190,10 @@
       <div class="video">
         <div class="wistia_embed wistia_async_o7163fk1fn videoFoam=true seo=false playerColor=98452F">&nbsp;</div>
       </div>
-      <p class="bf-tag">Black Friday sale</p>
-      <p class="dealbar"><b>Only 10 founding spots.</b> Get Week 1 for just <b>$37</b>. Opens December 1.</p>
+      <p class="bf-tag">December special</p>
+      <p class="dealbar"><b>December only:</b> get Week 1 for just <b>$37</b> and start today.</p>
       <div class="ctas">
-        <a class="btn" href="#join">Claim my spot</a>
+        <a class="btn" href="#join">Start Week 1 for $37</a>
         <a class="btn ghost" href="#message">Ask me a question</a>
       </div>
     </div>
@@ -260,16 +260,18 @@
   <section class="join" id="join">
     <div class="wrap">
       <div class="center">
-        <p class="eyebrow">Black Friday · Founding spots</p>
-        <h2>Be one of the first 10 inside.</h2>
-        <p class="lede">Stop freezing in the moments that matter most. Claim your spot today, and start practicing December 1, before anyone else gets in.</p>
+        <p class="eyebrow" data-dec-only>December special</p>
+        <h2 data-dec-only>Start Week 1 today for $37.</h2>
+        <p class="lede" data-dec-only>Stop freezing in the moments that matter most. Start practicing today. This price ends December 31.</p>
+        <p class="eyebrow" data-after-dec hidden>The Clinical Confidence Lab</p>
+        <h2 data-after-dec hidden>Be first to know when it opens.</h2>
       </div>
       <div class="offer2">
         <div class="card">
-          <h3>Become a Founding Clinician</h3>
-          <p class="spots" data-spots>Only 10 exclusive founding spots available.</p>
+          <h3>Week 1 · Instant access</h3>
+          <p class="spots">December special: $37</p>
           <ul>
-            <li>Get access to Week 1 on December 1 for just $37 — exclusive pricing for our first 10 clinicians.</li>
+            <li>Get instant access to Week 1 for just $37. This price is only available through December 31.</li>
             <li>Discover what’s really happening when your mind goes blank in session.</li>
             <li>Practice responding out loud to a simulated client who reacts to what you actually say.</li>
             <li>Turn clinical knowledge into practical skills through bite-sized lessons and hands-on exercises.</li>
@@ -281,12 +283,12 @@
               <label>First name<input name="first" autocomplete="given-name" maxlength="80" required></label>
               <label>Email<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
               <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-              <button class="btn" type="submit">Claim my spot</button>
+              <button class="btn" type="submit">Start Week 1 for $37</button>
               <p class="status" id="claim-status" role="status"></p>
             </form>
-            <p class="plan">Free to sign up. Spots go to the first 10 clinicians who pay.</p>
+            <p class="plan">You’ll go straight to secure checkout. Weeks 2–4 open January 1 ($167).</p>
           </div>
-          <p class="sold" data-sold hidden>All 10 founding spots are taken. Join the waitlist and you’ll hear first when the full Lab opens.</p>
+          <p class="sold" data-sold hidden>The December special has ended. Join the waitlist and you’ll hear first when the Lab opens again.</p>
           <p class="status" data-saved hidden></p>
         </div>
         <div class="card wait" id="waitlist">
@@ -307,14 +309,14 @@
   <div class="pop" id="next-pop" hidden role="dialog" aria-modal="true" aria-labelledby="next-pop-h">
     <div class="pop-card">
       <button class="pop-x" type="button" aria-label="Close" data-pop-close>×</button>
-      <p class="eyebrow">You’re on the founding list</p>
+      <p class="eyebrow">Almost there</p>
       <h2 id="next-pop-h">Here’s what’s next<span data-pop-first></span>!</h2>
       <ol>
         <li><b>Check your inbox.</b> An email from me is on its way. (Don’t see it? Look in spam or promotions.)</li>
-        <li><b>Lock in your spot for $37.</b> Spots go to the first 10 clinicians who pay. Pay now below, or anytime from the link in your email.</li>
-        <li><b>December 1:</b> Week 1 opens.</li>
+        <li><b>Start Week 1 for $37.</b> The December special runs through December 31.</li>
+        <li><b>Right after you pay:</b> set up your account and start Week 1.</li>
       </ol>
-      <a class="btn" href="#" data-pop-pay>Lock in my spot now: $37</a>
+      <a class="btn" href="#" data-pop-pay>Start Week 1 now: $37</a>
       <button class="btn ghost pop-later" type="button" data-pop-close>I’ll pay later</button>
     </div>
   </div>
@@ -411,20 +413,16 @@
     if (q.get("founding") === "later") {
       try { history.replaceState(null, "", location.pathname + "#join"); } catch (e) {}
       var sv = document.querySelector("[data-saved]");
-      sv.innerHTML = "<b>No worries, you’re still on the founding list.</b> Your pay link is in your email whenever you’re ready. Spots go to the first 10 who pay.";
+      sv.innerHTML = "<b>No worries.</b> Whenever you’re ready, you can start Week 1 for $37 through December 31. Just fill in the form again.";
       sv.hidden = false; sv.className = "status ok"; sv.style.display = "block"; document.querySelector("[data-claim]").hidden = true;
       setTimeout(function () { var j = document.getElementById("join"); if (j) j.scrollIntoView(); }, 50);
     }
-    /* Black Friday banner + tags: on until founding spots close (end of Dec 1 ET), and off once all 10 are taken */
-    var BF_END = Date.parse("2026-12-02T05:00:00Z");
-    function bfOff() { var b = document.querySelector("[data-bf]"); if (b) b.hidden = true; document.querySelectorAll(".bf-tag").forEach(function (t) { t.hidden = true; }); }
-    if (Date.now() < BF_END) { var bfb = document.querySelector("[data-bf]"); if (bfb) bfb.hidden = false; } else bfOff();
-    /* Founding spots left */
-    function soldOut() { bfOff(); document.querySelector("[data-claim]").hidden = true; document.querySelector("[data-sold]").hidden = false; document.querySelector("[data-spots]").textContent = "All 10 spots taken"; }
-    fetch(FOUND).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.ok) return;
-      if (j.left <= 0) soldOut(); /* never show how many are left */
-    }).catch(function () {});
+    /* December special: banner + tags on through Dec 31 (Eastern). After that, the offer card turns into the waitlist. */
+    var DEC_END = Date.parse("2027-01-01T05:00:00Z");
+    function bfOff() { var b = document.querySelector("[data-bf]"); if (b) b.hidden = true; document.querySelectorAll(".bf-tag,.dealbar").forEach(function (t) { t.hidden = true; }); }
+    function soldOut() { bfOff(); document.querySelector("[data-claim]").hidden = true; document.querySelector("[data-sold]").hidden = false;
+      document.querySelectorAll("[data-dec-only]").forEach(function (t) { t.hidden = true; }); document.querySelectorAll("[data-after-dec]").forEach(function (t) { t.hidden = false; }); }
+    if (Date.now() < DEC_END) { var bfb = document.querySelector("[data-bf]"); if (bfb) bfb.hidden = false; } else soldOut();
 
     function wire(formId, statusId, action, busy, done) {
       var f = document.getElementById(formId), st = document.getElementById(statusId);
@@ -434,7 +432,7 @@
         st.className = "status";
         if (!first || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { st.textContent = "Please add your first name and email."; st.className = "status err"; return; }
         var btn = f.querySelector("button"), label = btn.textContent; btn.disabled = true; btn.textContent = busy;
-        post({ action: action, first: first, email: email, website: d.get("website"), source: cameFrom }).then(function (j) {
+        post({ action: action, first: first, email: email, website: d.get("website"), source: (action === "reserve" ? "December special" + (cameFrom ? " · " + cameFrom : "") : cameFrom) }).then(function (j) {
           btn.disabled = false; btn.textContent = label;
           done(j, f, st);
         });
@@ -444,10 +442,9 @@
       if (j.ok) {
         track("join");
         var done = document.querySelector("[data-saved]");
-        done.innerHTML = j.paid ? "<b>You’re already in!</b> Your spot is paid for. Watch your inbox for how to sign in on December 1."
-          : "<b>You’re on the founding list! ✉️</b> Check your inbox for what’s next." + (j.pay ? " <a href=\"" + j.pay + "\">Lock in your spot now for $37 →</a>" : "");
+        if (!j.paid && j.pay) { st.textContent = "Opening secure checkout…"; st.className = "status ok"; location.href = j.pay; return; }
+        done.innerHTML = j.paid ? "<b>You’re already in!</b> <a href=\"/course/lab/\">Sign in to start Week 1 →</a>" : "<b>Something went wrong opening checkout.</b> Please try again.";
         done.hidden = false; done.className = "status ok"; done.style.display = "block"; document.querySelector("[data-claim]").hidden = true;
-        if (!j.paid) openPop(String(new FormData(f).get("first") || "").trim(), j.pay);
         return;
       }
       if (j.full) { soldOut(); return; }
