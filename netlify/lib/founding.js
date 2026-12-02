@@ -16,11 +16,13 @@ const TOTAL = 10;
 const COHORT = "Founding Spots · Week 1 opens Dec 1, 2026";
 const OPENS_AT = Date.parse("2026-12-01T05:00:00Z"); /* Dec 1, 12:00 am Eastern */
 const PAY_CLOSES_AT = Date.parse(process.env.LAB_FOUNDING_PAY_CLOSES || "2026-12-02T05:00:00Z"); /* end of Dec 1, Eastern */
-/* December offer: people who finish the free 5-Day Practice Challenge can buy Week 1 for $37 through Dec 31 (no 10-spot cap). */
+/* December offer: people who finish the free 5-Day Practice Challenge or the Stuck Spot quiz can buy Week 1 for $37 through Dec 31 (no 10-spot cap). */
 const CHALLENGE_SOURCE = "5-Day Practice Challenge";
 const DEC_CLOSES_AT = Date.parse(process.env.LAB_DEC_OFFER_CLOSES || "2027-01-01T05:00:00Z"); /* end of Dec 31, Eastern */
 const decOfferOpen = () => Date.now() < DEC_CLOSES_AT;
-const isDecOffer = row => String(row?.fields?.["Came from"] || "").includes(CHALLENGE_SOURCE) && decOfferOpen();
+const QUIZ_SOURCE = "Stuck Spot Quiz";
+const DEC_SOURCES = [CHALLENGE_SOURCE, QUIZ_SOURCE]; /* both funnels get the December $37 Week 1 offer */
+const isDecOffer = row => DEC_SOURCES.some(src => String(row?.fields?.["Came from"] || "").includes(src)) && decOfferOpen();
 const TEST_EMAILS = ["studentpreview@theconfidentclinician.me"];
 
 const labToken = () => process.env.AIRTABLE_LAB_TOKEN || process.env.AIRTABLE_ACCESS_TOKEN;
@@ -176,4 +178,4 @@ const foundingNotOpenYet = cohort => String(cohort || "") === COHORT && Date.now
 
 const payPath = id => `/.netlify/functions/lab-founding?pay=${id}`;
 
-module.exports = { CHALLENGE_SOURCE, DEC_CLOSES_AT, decOfferOpen, isDecOffer, payPath, PRICE_ID, PRODUCT, TOTAL, COHORT, OPENS_AT, PAY_CLOSES_AT, text, cleanEmail, isTest, spotsLeft, paidCount, reserve, getRow, setCheckoutId, checkout, stripe, markPaid, joinWaitlist, sessionIsFounding, foundingNotOpenYet };
+module.exports = { CHALLENGE_SOURCE, QUIZ_SOURCE, DEC_CLOSES_AT, decOfferOpen, isDecOffer, payPath, PRICE_ID, PRODUCT, TOTAL, COHORT, OPENS_AT, PAY_CLOSES_AT, text, cleanEmail, isTest, spotsLeft, paidCount, reserve, getRow, setCheckoutId, checkout, stripe, markPaid, joinWaitlist, sessionIsFounding, foundingNotOpenYet };
