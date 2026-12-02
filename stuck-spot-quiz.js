@@ -82,7 +82,7 @@
       <p style="margin-top:8px;opacity:.9">You’ll see it right away, and I’ll email you a copy with your tips.</p>
       <form id="gf"><input name="first" autocomplete="given-name" placeholder="First name" required><input name="email" type="email" autocomplete="email" placeholder="Email" required>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn" type="submit">Show my result →</button><p class="msg" role="status"></p>
+      <button class="btn" type="submit">Get my results →</button><p class="msg" role="status"></p>
       <p class="fine">I’ll also send you occasional tips for newer therapists. Unsubscribe anytime.</p></form></div>
       <button type="button" class="link back" id="bk">← Back</button>`;
     $("#bk").onclick = () => { S.i = Q.length - 1; save(); ask(); };
@@ -97,7 +97,7 @@
         Object.assign(S, { first: f.first.value.trim(), email: f.email.value.trim(), type, done: true }); save();
         if (window.gtag) gtag("event", "quiz_complete", { result: R[type].name });
         result();
-      } catch (err) { m.textContent = err.message; b.disabled = false; b.textContent = "Show my result →"; }
+      } catch (err) { m.textContent = err.message; b.disabled = false; b.textContent = "Get my results →"; }
     };
     top();
   }
