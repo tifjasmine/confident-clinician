@@ -1,0 +1,234 @@
+/* Practice Pack app (paid). Content comes from the server after purchase. */
+(() => {
+  const API = "/.netlify/functions/practice-pack";
+  const OFFER_ENDS = Date.parse("2027-01-01T05:00:00Z");
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const qs = new URLSearchParams(location.search);
+  let T = qs.get("t") || "";
+  const call = async (action, body = {}) => {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action, t: T }, body)) });
+    const j = await r.json().catch(() => ({ ok: false }));
+    if (!j.ok) throw new Error(j.message || "Something went wrong. Please try again.");
+    return j;
+  };
+  const S = { pack: null, saved: {}, first: "" };
+  const app = $("#app");
+
+  /* ---------- shared bits (same feel as the challenge) ---------- */
+  const person = (name, age, ctx, quote) => `<div class="client"><div class="av">${name[0]}</div><div><p class="cn">${name}, ${age}</p><p class="cx">${ctx}</p></div></div>${quote ? `<blockquote class="q">“${quote}”</blockquote>` : ""}`;
+  const box = (id, ph) => `<textarea id="${id}" rows="4" placeholder="${ph}"></textarea>`;
+  const noteCard = txt => `<div class="note"><p class="lab">Practice partner note</p><p>${esc(txt)}</p></div>`;
+  const examples = (title, list) => `<div class="ex"><p class="lab">${title}</p>${list.map(e => `<div class="exi"><p class="say">“${e.say}”</p><p class="why">${e.why}</p></div>`).join("")}<p class="small">Each one opens a different door. There isn’t one right answer.</p></div>`;
+  const chips = (name, opts) => `<div class="chips" data-chips="${name}" data-multi="1">${opts.map((o, i) => `<button type="button" class="chip" data-i="${i}">${o}</button>`).join("")}</div>`;
+  const reveal = (el, html) => { const d = document.createElement("div"); d.className = "rev"; d.innerHTML = html; el.appendChild(d); setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 60); return d; };
+  const btn = (id, label, cls = "") => `<button type="button" class="btn ${cls}" id="${id}">${label}</button>`;
+  const picked = name => [...document.querySelectorAll(`[data-chips="${name}"] .chip.on`)].map(b => b.textContent);
+  let uid = 0; const nid = p => `${p}${++uid}`;
+  document.addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c || c.disabled) return; c.classList.toggle("on"); });
+  const norm = t => String(t || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  const copied = (v, list) => (list || []).some(x => { const a = norm(v), b = norm(x); return a.length > 12 && (a === b || (b.includes(a) && a.length > b.length * 0.8) || (a.includes(b) && b.length > a.length * 0.8)); });
+  async function getNote(item, text, host, spoken, shown) {
+    const ph = reveal(host, `<div class="note wait"><p class="lab">Practice partner note</p><p>Reading your response…</p></div>`);
+    try { const j = await call("note", { item, text, spoken: !!spoken, shown: shown || [] }); ph.innerHTML = noteCard(j.note); }
+    catch { ph.innerHTML = noteCard("Couldn’t load a note right now, but your response is saved. Keep going!"); }
+  }
+  function respond(host, item, ask, ex, exTitle, shown) {
+    return new Promise(res => {
+      const ta = nid("r"), sb = nid("s"), hh = nid("h"), hn = nid("hn");
+      reveal(host, `<p class="ask">${ask}</p>${box(ta, "I’d say…")}<p class="hint hide" id="${hn}">That’s word for word one of the options above. Totally fine if it’s your pick! Try saying it the way <i>you</i> would actually say it. (Or tap Send again to keep it.)</p>${btn(sb, "Send my response")}<div id="${hh}"></div>`);
+      let warned = false;
+      $("#" + sb).onclick = async e => {
+        const v = $("#" + ta).value.trim(); if (v.length < 3) return $("#" + ta).focus();
+        if (!warned && copied(v, (shown || []).map(x => x.say))) { warned = true; $("#" + hn).classList.remove("hide"); return; }
+        e.target.disabled = true; $("#" + ta).readOnly = true; e.target.textContent = "Sent ✓";
+        const h = $("#" + hh); await getNote(item, v, h, false, (shown || []).map(x => `“${x.say}” (${x.why})`));
+        if (ex) reveal(h, examples(exTitle || "A few other ways in", ex));
+        res({ v, h });
+      };
+    });
+  }
+  const saveItem = (item, text) => { S.saved[item] = text; return call("save", { item, text }).catch(() => {}); };
+  const TAG = { best: "Tiffany’s pick", ok: "Reasonable", risk: "Could backfire" };
+
+  /* ---------- item renderers ---------- */
+  const R = {
+    async write(it, panel) {
+      panel.insertAdjacentHTML("beforeend", person(it.name, it.age, it.ctx, it.quote));
+      const r = await respond(panel, it.id, it.ask || "What do you say?", it.ex, "Three ways other therapists might respond");
+      return `${it.name}: “${it.quote}”\nYou: ${r.v}`;
+    },
+    choose(it, panel) {
+      return new Promise(res => {
+        panel.insertAdjacentHTML("beforeend", person(it.name, it.age, it.ctx, it.quote) + `<p class="ask">${it.q}</p><div class="opts">${it.o.map((o, i) => `<button type="button" class="opt" data-o="${i}">${o.t}</button>`).join("")}</div>`);
+        panel.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+          if (panel.dataset.done) return; panel.dataset.done = 1;
+          const i = +b.dataset.o, mine = it.o[i];
+          panel.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; x.classList.add(k === i ? "mine" : "seen"); x.insertAdjacentHTML("beforeend", `<span class="tag ${it.o[k].g}">${TAG[it.o[k].g]}</span>`); });
+          reveal(panel, `<div class="ex"><p class="lab">How each one tends to land</p>${it.o.map((o, k) => `<div class="exi"><p class="why"><b>${k === i ? "Your pick · " : ""}${TAG[o.g]}.</b> ${o.why}</p></div>`).join("")}</div>`);
+          res(`${it.name}: ${it.q}\nYou chose: ${mine.t} (${TAG[mine.g]})`);
+        });
+      });
+    },
+    listen(it, panel) {
+      return new Promise(res => {
+        const pl = nid("p"), st = nid("st"), tx = nid("tx"), tt = nid("tt"), hh = nid("h");
+        panel.insertAdjacentHTML("beforeend", person(it.name, it.age, it.ctx) + `<div class="player"><button type="button" class="play" id="${pl}" aria-label="Play ${it.name}">▶</button><div><p class="pl1">${it.name}</p><p class="pl2" id="${st}">Tap to listen</p></div></div>
+          <button type="button" class="link" id="${tx}">Can’t listen right now? Read it</button><p class="txt hide" id="${tt}">“${it.text}”</p><div id="${hh}"></div>`);
+        let audio, stepped = false; const h = $("#" + hh);
+        const next = () => {
+          if (stepped) return; stepped = true;
+          const ch = nid("f"), eb = nid("e");
+          reveal(h, `<p class="ask">What do you hear underneath? Tap all that fit.</p>${chips(ch, it.feel)}${btn(eb, "See what I hear")}`);
+          $("#" + eb).onclick = e => {
+            const p = picked(ch); if (!p.length) return; e.target.disabled = true;
+            const ta = nid("r"), rb = nid("rec"), rs = nid("rs"), sb = nid("s"), h2 = nid("h");
+            const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+            reveal(h, `<div class="call"><p class="lab">What I hear</p><p>${it.hear}</p></div><p class="ask">Now respond to ${it.name}. Tap record and say it out loud.</p>
+              <div class="recrow">${canRecord ? `<button type="button" class="btn" id="${rb}">🎙 Record</button>` : ""}<p class="small" id="${rs}">${canRecord ? "" : "Recording isn’t available on this browser, so type it below."}</p></div>
+              ${box(ta, "Your words will show up here (or type them)…")}${btn(sb, "Send my response", "ghost")}<div id="${h2}"></div>`);
+            if (canRecord) $("#" + rb).onclick = ev => recordInto(ev.target, $("#" + ta), $("#" + rs));
+            $("#" + sb).onclick = async ev => {
+              const v = $("#" + ta).value.trim(); if (v.length < 3) return $("#" + ta).focus();
+              ev.target.disabled = true; $("#" + ta).readOnly = true; ev.target.textContent = "Sent ✓";
+              await getNote(it.id, v, $("#" + h2), true);
+              res(`${it.name}: “${it.text}”\nYou heard: ${p.join(", ")}\nYou said: ${v}`);
+            };
+          };
+        };
+        $("#" + tx).onclick = () => { $("#" + tt).classList.remove("hide"); next(); };
+        $("#" + pl).onclick = async () => {
+          const s = $("#" + st);
+          if (!audio) {
+            s.textContent = "Loading…";
+            try { const j = await call("audio", { clip: it.clip }); audio = new Audio("data:audio/mpeg;base64," + j.audio); }
+            catch { s.textContent = "Couldn’t load the audio, so here’s what she said."; $("#" + tt).classList.remove("hide"); next(); return; }
+            audio.onended = () => { $("#" + pl).classList.remove("on"); s.textContent = "Tap to listen again"; next(); };
+          }
+          $("#" + pl).classList.add("on"); s.textContent = "Playing…"; audio.currentTime = 0; audio.play().catch(() => { s.textContent = "Tap again to play"; });
+        };
+      });
+    },
+    tough(it, panel) {
+      return new Promise(res => {
+        panel.insertAdjacentHTML("beforeend", person(it.name, it.age, it.ctx, it.quote) + `<p class="ask">Pick what you’d say. Each one leads somewhere different.</p><div class="opts">${it.o.map((o, i) => `<button type="button" class="opt" data-o="${i}">“${o.say}”</button>`).join("")}</div>`);
+        const host = document.createElement("div"); panel.appendChild(host);
+        let first = null, tip;
+        panel.querySelectorAll(".opt").forEach(b => b.onclick = async () => {
+          const i = +b.dataset.o, o = it.o[i]; if (b.classList.contains("seen")) return;
+          b.classList.add("seen"); if (first === null) { first = i; b.classList.add("mine"); }
+          if (tip) tip.remove();
+          reveal(host, `<div class="rx"><p class="lab">${first === i ? "You chose" : "Another path"}</p><p class="say">“${o.say}”</p><div class="eli"><span>${it.name}</span>${o.reply}</div><p class="why">${o.note}</p></div>`);
+          const left = it.o.length - panel.querySelectorAll(".opt.seen").length;
+          if (left) { tip = reveal(host, `<p class="hint">Tap ${left === 2 ? "the other two" : "the last one"} above to see where ${left === 2 ? "they" : "it"} would have gone.</p>`); return; }
+          const r = await respond(host, it.id, `Now say it your way. What would you actually say to ${it.name}?`, null, null, it.o.map(x => ({ say: x.say, why: x.note })));
+          res(`${it.name}: “${it.quote}”\nFirst pick: “${it.o[first].say}”\nYour way: ${r.v}`);
+        });
+      });
+    },
+    chat(it, panel) {
+      return new Promise(res => {
+        const MAX = 8; let hist = [{ who: "client", text: it.opener }];
+        const ch = nid("chat"), cp = nid("comp"), ta = nid("r"), sb = nid("s"), tn = nid("tn"), en = nid("end"), hh = nid("h");
+        panel.insertAdjacentHTML("beforeend", person(it.name, it.age, it.ctx + " This is a live chat: she responds to exactly what you type.") + `<div class="goal"><p class="lab">Your goal</p><p>${it.goal}</p></div>
+          <div class="chat" id="${ch}"></div><div class="composer" id="${cp}"><textarea id="${ta}" rows="2" placeholder="Type what you’d say to ${it.name}…"></textarea><button type="button" class="btn" id="${sb}">Send</button></div>
+          <div class="chatbar"><span id="${tn}"></span><button type="button" class="link" id="${en}">End session & get feedback</button></div><div id="${hh}"></div>`);
+        const chat = $("#" + ch);
+        const paint = () => { chat.innerHTML = hist.map(m => `<div class="b ${m.who}"><span>${m.who === "you" ? "You" : it.name}</span>${esc(m.text)}</div>`).join(""); const n = hist.filter(m => m.who === "you").length; $("#" + tn).textContent = `${n} of ${MAX} replies`; $("#" + en).style.visibility = n ? "visible" : "hidden"; chat.scrollTop = chat.scrollHeight; if (n >= MAX) $("#" + cp).classList.add("hide"); };
+        paint();
+        let wrapping = false;
+        const wrap = async () => {
+          if (wrapping) return; wrapping = true; $("#" + cp).classList.add("hide"); $("#" + en).style.visibility = "hidden";
+          const ph = reveal($("#" + hh), `<div class="note wait"><p class="lab">Your feedback</p><p>Reading your session…</p></div>`);
+          try { const j = await call("wrap", { history: hist }); ph.innerHTML = fb(j.feedback); S.saved.feedback = j.feedback; res(hist.map(m => `${m.who === "you" ? "You" : it.name}: ${m.text}`).join("\n")); }
+          catch (e) { ph.innerHTML = `<div class="hint">${esc(e.message)}</div>`; wrapping = false; $("#" + cp).classList.remove("hide"); }
+        };
+        const send = async () => {
+          const v = $("#" + ta).value.trim(); if (!v) return; $("#" + ta).value = ""; hist.push({ who: "you", text: v }); paint();
+          chat.insertAdjacentHTML("beforeend", `<div class="b client typing"><span>${it.name}</span>…</div>`); chat.scrollTop = chat.scrollHeight; $("#" + sb).disabled = true;
+          try { const j = await call("chat", { history: hist }); hist.push({ who: "client", text: j.reply || "…" }); } catch (e) { hist.pop(); $("#" + ta).value = v; alert(e.message); }
+          $("#" + sb).disabled = false; paint(); if (hist.filter(m => m.who === "you").length >= MAX) wrap();
+        };
+        $("#" + sb).onclick = send; $("#" + en).onclick = wrap;
+        $("#" + ta).addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(hover:hover)").matches) { e.preventDefault(); send(); } });
+      });
+    },
+  };
+  const fb = txt => { const parts = String(txt || "").split(/\n(?=What worked|Try next time|How far)/); return `<div class="fb"><p class="lab">Your feedback</p>${parts.map(p => { const [h, ...r] = p.trim().split("\n"); return `<h4>${esc(h)}</h4>${r.map(x => x.trim()).filter(Boolean).map(x => x.startsWith("- ") ? `<p class="li">${esc(x.slice(2))}</p>` : `<p>${esc(x)}</p>`).join("")}`; }).join("")}</div>`; };
+  async function recordInto(btnEl, ta, statusEl) {
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { statusEl.textContent = "Couldn’t use your microphone. You can type it instead."; return; }
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(m => MediaRecorder.isTypeSupported(m)) || "";
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : {}), chunks = [];
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop()); btnEl.classList.remove("on"); btnEl.textContent = "🎙 Record again"; statusEl.textContent = "Turning your words into text…";
+      const blob = new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" });
+      const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1] || ""); fr.readAsDataURL(blob); });
+      try { const j = await call("transcribe", { audio: b64, mime: (rec.mimeType || mime).split(";")[0] }); ta.value = j.text || ""; statusEl.textContent = j.text ? "Here’s what I heard. Fix anything that’s off, then send." : "I didn’t catch that. Try again, a little closer to your phone."; }
+      catch { statusEl.textContent = "Couldn’t turn that into text. Try again, or type it."; }
+    };
+    rec.start(/mp4/.test(rec.mimeType || mime) ? undefined : 250);
+    btnEl.classList.add("on"); btnEl.textContent = "■ Stop"; statusEl.textContent = "Listening… say it like you’re in the room.";
+    btnEl.onclick = () => { rec.stop(); btnEl.onclick = () => recordInto(btnEl, ta, statusEl); };
+  }
+
+  /* ---------- screens ---------- */
+  function tabs(cur) {
+    $("#tabs").innerHTML = `<button type="button" class="tb ${cur === "practice" ? "on" : ""}" data-v="practice">Practice</button><button type="button" class="tb ${cur === "toolkit" ? "on" : ""}" data-v="toolkit">Your toolkit</button>`;
+    document.querySelectorAll(".tb").forEach(b => b.onclick = () => (b.dataset.v === "toolkit" ? toolkit() : practice()));
+  }
+  async function practice() {
+    tabs("practice"); window.scrollTo({ top: 0 });
+    const P = S.pack, main = $("#day");
+    main.innerHTML = `<p class="kick">Practice Pack · ${P.items.length} clients</p><h2>${P.title}</h2><p class="lead">${P.intro}</p>`;
+    const doneAll = P.items.every(i => S.saved[i.id]);
+    if (doneAll) { main.insertAdjacentHTML("beforeend", `<div class="done"><p class="big">You’ve finished this pack ✓</p><p>Your responses are saved. Want another round? Practice makes it stick.</p>${btn("again", "Practice again", "ghost")} ${btn("kit", "Open your toolkit")}</div>`); $("#again").onclick = () => run(main); $("#kit").onclick = toolkit; return; }
+    run(main);
+  }
+  async function run(main) {
+    const P = S.pack;
+    main.innerHTML = `<p class="kick">Practice Pack · ${P.items.length} clients</p><h2>${P.title}</h2><p class="lead">${P.intro}</p>`;
+    for (let i = 0; i < P.items.length; i++) {
+      const it = P.items[i];
+      const panel = document.createElement("div"); panel.className = "panel rev"; main.appendChild(panel);
+      panel.innerHTML = `<p class="stepper"><span>${it.kind} · Client ${i + 1} of ${P.items.length}</span><i>${P.items.map((_, k) => `<b class="${k < i ? "d" : k === i ? "c" : ""}"></b>`).join("")}</i></p>`;
+      if (i) setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      const text = await R[it.type](it, panel);
+      if (it.type !== "chat") saveItem(it.id, text);
+      if (i < P.items.length - 1) await new Promise(r => { const nb = nid("n"); reveal(panel, btn(nb, "Next client →")); $("#" + nb).onclick = e => { e.target.remove(); r(); }; });
+    }
+    const dec = Date.now() < OFFER_ENDS;
+    reveal(main, `<div class="done"><p class="big">Pack complete ✓</p><p>Five first sessions, five different ways in. Now grab your toolkit for your next real one.</p>${btn("kit2", "Open your toolkit →")}</div>
+      <div class="choice c-lab labcard" style="margin-top:22px">${dec ? `<span class="badge">December only</span>` : ""}<p class="lab">Want more practice like this?</p><h3>The Clinical Confidence Lab</h3>
+      ${dec ? `<p class="price"><b>$37</b> for Week 1</p>` : ""}
+      <ul class="perks"><li>Mini lessons from me on the skills, mindset, and moments that build real clinical confidence</li><li>A variety of ways to practice: writing, listening, choosing your next move, and live voice sessions</li><li>Real, personalized feedback on your responses</li><li>Your own confidence profile, so you can watch your growth week by week</li></ul>
+      <a class="btn" href="/clinical-confidence-lab">See the Lab</a></div>`);
+    $("#kit2").onclick = toolkit;
+  }
+  function toolkit() {
+    tabs("toolkit"); window.scrollTo({ top: 0 });
+    const P = S.pack;
+    $("#day").innerHTML = `<p class="kick">Your intervention toolkit</p><h2>${P.title} toolkit</h2><p class="lead">Ready-to-use language and tools for your next real ${P.title.toLowerCase().replace(/s$/, "")}. Make them your own.</p>
+      <div class="kitlist">${P.toolkit.map((k, i) => `<div class="blk"><p class="lab">Tool ${i + 1}</p><h3>${k.h}</h3>${k.body ? `<p>${k.body}</p>` : ""}${k.list ? `<ul>${k.list.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${k.note ? `<p class="small">${k.note}</p>` : ""}</div>`).join("")}</div>
+      ${btn("pr", "Print or save as PDF", "ghost")}`;
+    $("#pr").onclick = () => window.print();
+  }
+
+  async function boot() {
+    const sid = qs.get("session_id");
+    if (sid) {
+      app.innerHTML = `<main id="day"><div class="locked"><p class="big">Unlocking your pack…</p><p>One moment.</p></div></main>`;
+      for (let n = 0; n < 6; n++) {
+        try { const j = await call("claim", { session_id: sid }); T = j.t; history.replaceState(null, "", "/pack?t=" + T); if (window.gtag) gtag("event", "pack_purchase", { product: j.product }); break; }
+        catch (e) { if (n === 5) { app.innerHTML = `<main id="day"><div class="locked"><p class="big">Almost there</p><p>${esc(e.message)} If this keeps happening, email admin@theconfidentclinician.me.</p></div></main>`; return; } await new Promise(r => setTimeout(r, 2000)); }
+      }
+      app.innerHTML = `<main id="day"></main>`;
+    }
+    if (!T) { app.innerHTML = `<main id="day"><div class="locked"><p class="big">Use your private link</p><p>Open the link in your email to get back into your pack.</p><a class="btn" href="/practice-packs">See Practice Packs</a></div></main>`; return; }
+    try { const s = await call("state"); Object.assign(S, { pack: s.pack, saved: s.saved || {}, first: s.first }); }
+    catch (e) { app.innerHTML = `<main id="day"><div class="locked"><p class="big">That link didn’t work</p><p>${esc(e.message)}</p></div></main>`; return; }
+    $("#hi").textContent = S.first ? `Hi, ${S.first}` : "";
+    practice();
+  }
+  boot();
+})();

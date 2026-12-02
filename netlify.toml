@@ -4,6 +4,12 @@
   command = "node scripts/verify-social-previews.mjs && node scripts/verify-seo.mjs && node scripts/verify-analytics.mjs && node scripts/verify-internal-links.mjs"
 
 [[headers]]
+  for = "/downloads/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "private, max-age=0"
+
+[[headers]]
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
