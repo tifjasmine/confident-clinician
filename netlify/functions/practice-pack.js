@@ -30,6 +30,16 @@ async function at(path, method = "GET", body) {
 const esc = v => String(v || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 const findBy = async (field, value) => ((await at(`${TABLE}?maxRecords=1&filterByFormula=${encodeURIComponent(`{${field}}='${esc(value)}'`)}`)).records || [])[0] || null;
 const keyFor = row => Object.keys(PRODUCTS).find(k => PRODUCTS[k].name === row.fields.Product);
+const DATA = "App data (don't edit)";
+/* Readable answers for Tiffany in Airtable, plus the app's own data. */
+function readable(pack, saved) {
+  const out = [];
+  if (saved.pre || saved.post) out.push(`CHECK-INS\nConfidence before: ${saved.pre || "-"} / 10\nPrepared for next session: ${saved.post || "-"} / 10`);
+  pack.items.forEach((it, i) => { if (saved[it.id]) out.push(`${i + 1} · ${it.kind.toUpperCase()} · ${it.name}, ${it.age}\n${saved[it.id]}`); });
+  if (saved.feedback) out.push(`LIVE CHAT FEEDBACK\n${saved.feedback}`);
+  return out.join("\n\n────────\n\n");
+}
+const withAnswers = (pack, saved) => ({ [DATA]: JSON.stringify(saved).slice(0, 90000), Answers: readable(pack, saved).slice(0, 90000) });
 const linkFor = (origin, key, t) => PRODUCTS[key].kind === "pack" ? `${origin}/pack?t=${t}` : `${origin}${PRODUCTS[key].file}`;
 
 async function claude(sys, messages, model, maxTokens) {
@@ -120,22 +130,23 @@ exports.handler = async event => {
     if (!pack) return json(400, { ok: false });
 
     if (b.action === "state") {
-      let saved = {}; try { saved = JSON.parse(row.fields.Responses || "{}"); } catch {}
+      let saved = {}; try { saved = JSON.parse(row.fields[DATA] || "{}"); } catch {}
+      if (Object.keys(saved).length && !row.fields.Answers) await at(TABLE, "PATCH", { records: [{ id: row.id, fields: { Answers: readable(pack, saved).slice(0, 90000) } }] }).catch(() => {});
       return json(200, { ok: true, first: row.fields["First name"] || "", product: key, pack, saved });
     }
     if (b.action === "save") {
-      let saved = {}; try { saved = JSON.parse(row.fields.Responses || "{}"); } catch {}
+      let saved = {}; try { saved = JSON.parse(row.fields[DATA] || "{}"); } catch {}
       const item = clip(b.item, 20); if (!pack.items.some(i => i.id === item) && !["feedback", "pre", "post"].includes(item)) return json(400, { ok: false });
       saved[item] = clip(b.text, 6000);
-      await at(TABLE, "PATCH", { records: [{ id: row.id, fields: { Responses: JSON.stringify(saved) } }] });
+      await at(TABLE, "PATCH", { records: [{ id: row.id, fields: withAnswers(pack, saved) }] });
       return json(200, { ok: true });
     }
     if (b.action === "survey") {
       const f = b.survey || {}; const r = Math.max(0, Math.min(5, parseInt(f.rating, 10) || 0));
       const lines = [["Helpful (1–5)", r || "-"], ["Prepared for next session (1–10)", clip(f.prepared, 4)], ["Most helpful", clip((f.most || []).join(", "), 300)], ["Hardest to practice", clip(f.hardest, 200)], ["Make it better", clip(f.better, 1500)], ["Next pack", clip(f.next, 200)], ["Recommend", clip(f.recommend, 20)], ["In their words", clip(f.words, 1500)]].filter(x => x[1] !== "");
-      let saved = {}; try { saved = JSON.parse(row.fields.Responses || "{}"); } catch {}
+      let saved = {}; try { saved = JSON.parse(row.fields[DATA] || "{}"); } catch {}
       if (f.prepared) saved.post = clip(f.prepared, 4);
-      await at(TABLE, "PATCH", { records: [{ id: row.id, fields: { Feedback: lines.map(([k, v]) => `${k}: ${v}`).join("\n"), Rating: r || null, "OK to share feedback": !!f.share, Responses: JSON.stringify(saved) } }], typecast: true });
+      await at(TABLE, "PATCH", { records: [{ id: row.id, fields: { Feedback: lines.map(([k, v]) => `${k}: ${v}`).join("\n"), Rating: r || null, "OK to share feedback": !!f.share, ...withAnswers(pack, saved) } }], typecast: true });
       return json(200, { ok: true });
     }
     if (b.action === "live") {
@@ -164,9 +175,9 @@ exports.handler = async event => {
       const h = cleanHistory(b.history); if (!h.some(m => m.who === "you")) return json(400, { ok: false, message: "Say at least one thing first." });
       const tr = h.map(m => `${m.who === "you" ? "You" : srv.chat.name}: ${m.text}`).join("\n");
       const feedback = await claude(`${VOICE}\n${srv.chat.wrap}`, [{ role: "user", content: tr }], MODEL, 700);
-      let saved = {}; try { saved = JSON.parse(row.fields.Responses || "{}"); } catch {}
-      Object.assign(saved, { fs5: tr, feedback });
-      await at(TABLE, "PATCH", { records: [{ id: row.id, fields: { Responses: JSON.stringify(saved).slice(0, 90000) } }] });
+      let saved = {}; try { saved = JSON.parse(row.fields[DATA] || "{}"); } catch {}
+      Object.assign(saved, { [(pack.items.find(i => i.type === "chat") || {}).id || "chat"]: tr, feedback });
+      await at(TABLE, "PATCH", { records: [{ id: row.id, fields: withAnswers(pack, saved) }] });
       return json(200, { ok: true, feedback });
     }
     return json(400, { ok: false });
