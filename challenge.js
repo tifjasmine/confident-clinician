@@ -52,9 +52,11 @@
     const old = b.textContent; b.disabled = true; b.textContent = label;
     try { return await fn(); } catch (err) { alert(err.message); b.disabled = false; b.textContent = old; throw err; }
   }
-  async function getNote(item, text, host, spoken) {
+  const norm = t => String(t || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  const copied = (v, list) => (list || []).some(x => { const a = norm(v), b = norm(x); return a.length > 12 && (a === b || (b.includes(a) && a.length > b.length * 0.8) || (a.includes(b) && b.length > a.length * 0.8)); });
+  async function getNote(item, text, host, spoken, shown) {
     const ph = reveal(host, `<div class="note wait"><p class="lab">Practice partner note</p><p>Reading your response…</p></div>`);
-    try { const j = await call("note", { item, text, spoken: !!spoken }); ph.innerHTML = noteCard(j.note); }
+    try { const j = await call("note", { item, text, spoken: !!spoken, shown: shown || [] }); ph.innerHTML = noteCard(j.note); }
     catch { ph.innerHTML = noteCard("Couldn’t load a note right now, but your response is saved. Keep going!"); }
   }
   async function finishDay(day, text, host) {
@@ -69,14 +71,17 @@
     paintNav();
   }
   /* type a response -> note -> examples; resolves with the text */
-  function respond(host, item, ask, ex, exTitle) {
+  function respond(host, item, ask, ex, exTitle, shown) {
     return new Promise(res => {
-      const ta = nid("r"), sb = nid("s"), hh = nid("h");
-      reveal(host, `<p class="ask">${ask}</p>${box(ta, "I’d say…")}${btn(sb, "Send my response")}<div id="${hh}"></div>`);
+      const ta = nid("r"), sb = nid("s"), hh = nid("h"), hn = nid("hn");
+      reveal(host, `<p class="ask">${ask}</p>${box(ta, "I’d say…")}<p class="hint hide" id="${hn}">That’s word for word one of the options above. Totally fine if it’s your pick! Try saying it the way <i>you</i> would actually say it. Even small changes make it yours. (Or tap Send again to keep it.)</p>${btn(sb, "Send my response")}<div id="${hh}"></div>`);
+      let warned = false;
       $("#" + sb).onclick = async e => {
         const v = $("#" + ta).value.trim(); if (v.length < 3) return $("#" + ta).focus();
+        if (!warned && copied(v, (shown || []).map(x => x.say))) { warned = true; $("#" + hn).classList.remove("hide"); $("#" + ta).focus(); return; }
+        $("#" + hn).classList.add("hide");
         e.target.disabled = true; $("#" + ta).readOnly = true; e.target.textContent = "Sent ✓";
-        const h = $("#" + hh); await getNote(item, v, h);
+        const h = $("#" + hh); await getNote(item, v, h, false, (shown || []).map(x => `“${x.say}” (${x.why})`));
         if (ex) reveal(h, examples(exTitle || "A few other ways in", ex));
         res({ v, h });
       };
@@ -286,7 +291,7 @@
         reveal(host, `<div class="rx"><p class="lab">${first === i ? "You chose" : "Another path"}</p><p class="say">“${o.say}”</p><div class="eli"><span>${c.name}</span>${o.reply}</div><p class="why">${o.note}</p></div>`);
         const left = c.o.length - panel.querySelectorAll(".opt.seen").length;
         if (left) { tip = reveal(host, `<p class="hint">Tap ${left === 2 ? "the other two" : "the last one"} above to see where ${left === 2 ? "they" : "it"} would have gone.</p>`); return; }
-        const r = await respond(host, c.id, `Now say it your way. What would you actually say to ${c.name}?`);
+        const r = await respond(host, c.id, `Now say it your way. What would you actually say to ${c.name}?`, null, null, c.o.map(o => ({ say: o.say, why: o.note })));
         res(`${c.name}: “${c.quote}”\nFirst pick: “${c.o[first].say}”\nYour way: ${r.v}`);
       });
     }));

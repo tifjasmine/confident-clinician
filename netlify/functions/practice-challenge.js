@@ -104,10 +104,12 @@ const NOTE_CTX = {
 };
 const NOTE_SPOKEN = "The response was spoken out loud and transcribed, so ignore small transcription slips and filler words.";
 const NOTE_SYS = `${VOICE}
-A newer therapist typed what they would say next to a fictional client. Write a short note back (2 to 3 sentences, under 60 words total):
-1. One specific thing their response does well, quoting a few of their own words.
-2. One small, concrete thing they could try or notice next time, phrased as an option, not a correction.
-If the response is off-topic, blank, or a joke, kindly invite them to give it a real try in one sentence. If it is about a real client or person, remind them to keep it fictional. Plain text only.`;
+A newer therapist wrote (or said) what they would say next to a fictional client. First, judge honestly how it would land with this client right now. Then write a short note back, 2 to 3 sentences, under 60 words, plain text:
+- STRONG (fits the moment and would likely help): say specifically why it works, quoting a few of their words. Do not invent a problem or a "next time". You may add one optional idea that starts with "If you want to take it further," only if there is a genuinely useful next step.
+- SOLID BUT COULD LAND BETTER: name what works (quote them), then one small, concrete thing to try, offered as an option.
+- LIKELY TO BACKFIRE: kindly say how the client might hear it, then offer one alternative line.
+If you're shown example responses that the trainee already saw, those are all considered good responses; a response that matches or closely echoes one is STRONG, so affirm it. Never contradict the notes they were already shown.
+If the response is off-topic, blank, or a joke, kindly invite them to give it a real try in one sentence. If it is about a real client or person, remind them to keep it fictional.`;
 
 const JESS_SYS = `You are role-playing JESS, a fictional therapy client, in a short typed practice session with a newer therapist (the user). This is a training exercise.
 WHO JESS IS: 31, works in marketing, lives with her partner Sam. Third session. Warm but a little self-critical, uses humor to deflect. She opens with: "So... I kind of messed up this week."
@@ -202,7 +204,8 @@ exports.handler = async event => {
       const item = String(b.item || ""), ctx = NOTE_CTX[item];
       if (!ctx || Number(item[0]) > open) return json(400, { ok: false });
       const text = clip(b.text, 800); if (text.length < 2) return json(400, { ok: false });
-      const note = await claude(NOTE_SYS, [{ role: "user", content: `${ctx}${b.spoken ? "\n" + NOTE_SPOKEN : ""}\n\nThe trainee's response: "${text}"` }], FAST, 300);
+      const shown = (Array.isArray(b.shown) ? b.shown : []).slice(0, 6).map(x => "- " + clip(x, 300)).join("\n");
+      const note = await claude(NOTE_SYS, [{ role: "user", content: `${ctx}${b.spoken ? "\n" + NOTE_SPOKEN : ""}${shown ? `\n\nExample responses the trainee already saw (all considered good, each with the tradeoff they were told):\n${shown}` : ""}\n\nThe trainee's response: "${text}"` }], FAST, 300);
       return json(200, { ok: true, note: note || "Thanks for giving it a real try. Notice how your response would land for the client, then keep going." });
     }
 
