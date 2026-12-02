@@ -119,3 +119,6 @@ footer a{margin-right:14px}
   body.printing .resp{border:0;padding:0}
   body.printing summary{list-style:none;color:#98452F}
 }
+.liveform{margin-top:14px}.liveform label{display:block;margin-top:12px;font-size:14px;font-weight:600}.liveform label span{font-weight:400;opacity:.7}
+.liveform textarea,.liveform input{width:100%;margin-top:6px;border:0;border-radius:14px;background:var(--cream);padding:12px 14px;font:400 16px Jost,sans-serif;color:var(--forest)}
+.liveform .sent{margin-top:6px;color:var(--peach);font-weight:500}

@@ -355,16 +355,26 @@
   /* ---------- Finish ---------- */
   async function finish(main) {
     main.innerHTML = `<div class="fin"><p class="kick">5 days. 5 ways to practice.</p><h2>You did it, ${esc(S.first || "friend")}.</h2>
-      <p>You wrote, judged, listened, spoke out loud, held tough moments, and talked it through live. That’s what confidence is made of: reps.</p></div>
+      <p>You wrote, judged, listened, spoke out loud, held tough moments, and talked it through live. That’s what confidence is made of: practice.</p></div>
       <div class="offer o1"><p class="lab">Want real feedback from me?</p><h3>A live practice session with Tiffany</h3>
         <p>We meet on Zoom. I play the client, you practice in real time, and then I give you honest, specific feedback you can use in your next session.</p>
-        <a class="btn light" id="live" href="${LIVE_URL || "mailto:admin@theconfidentclinician.me?subject=Live%20practice%20session"}" target="_blank" rel="noopener">${LIVE_URL ? "Book my session" : "Ask about a session"}</a></div>
+        ${LIVE_URL ? `<a class="btn light" id="live" href="${LIVE_URL}" target="_blank" rel="noopener">Book my session</a>` : `<button type="button" class="btn light" id="live">I’m interested</button>
+        <div class="liveform hide" id="lf"><label>What would you like to practice with me?</label><textarea id="lw" rows="3" placeholder="e.g. clients who shut down, first sessions, when someone cries…"></textarea>
+        <label>Best days or times for you <span>(optional)</span></label><input id="lt" placeholder="e.g. weekday evenings, Saturday mornings">
+        <button type="button" class="btn light" id="ls">Send my request</button></div>`}</div>
       <div class="resp" id="resp"><p class="lab">Your responses</p><h3>Everything you practiced</h3><p class="small">Loading…</p></div>
       <div class="offer o2"><p class="lab">Keep practicing</p><h3>The Clinical Confidence Lab</h3>
         <p>Four weeks of short lessons from me and practice like this, with more clients, voice sessions, and a confidence profile you keep. Join the waitlist to hear first when it opens.</p>
         <button type="button" class="btn" id="wl">Join the waitlist</button></div>
       <p class="disc">Clients in this challenge are fictional. This is professional education, not clinical supervision, therapy, or crisis support.</p>`;
-    $("#live").onclick = () => { call("click", { what: "live" }).catch(() => {}); };
+    if (LIVE_URL) $("#live").onclick = () => { call("click", { what: "live" }).catch(() => {}); };
+    else {
+      $("#live").onclick = e => { e.target.classList.add("hide"); $("#lf").classList.remove("hide"); $("#lw").focus(); };
+      $("#ls").onclick = e => withBusy(e.target, "Sending…", async () => {
+        await call("click", { what: "live", want: $("#lw").value.trim(), times: $("#lt").value.trim() });
+        $("#lf").innerHTML = `<p class="sent">Got it! ✓ I’ll email you within a couple of business days with times and details. Keep an eye on your inbox.</p>`;
+      });
+    }
     $("#wl").onclick = e => withBusy(e.target, "Adding you…", async () => { await call("click", { what: "waitlist" }); e.target.textContent = "You’re on the list ✓"; });
     const R = $("#resp");
     let j; try { j = await call("responses"); } catch { j = { days: { 1: local.d1, 2: local.d2, 3: local.d3, 4: local.d4 }, feedback: S.feedback }; }

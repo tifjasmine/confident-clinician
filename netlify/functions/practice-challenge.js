@@ -257,7 +257,7 @@ exports.handler = async event => {
     }
 
     if (b.action === "click") {
-      if (b.what === "live") await patch(row.id, { "Clicked live session": true });
+      if (b.what === "live") { const note = [clip(b.want, 1200) && `Wants to practice: ${clip(b.want, 1200)}`, clip(b.times, 300) && `Best times: ${clip(b.times, 300)}`].filter(Boolean).join("\n"); await patch(row.id, { "Wants live session": true, "Live session note": note || "(no details)" }); }
       if (b.what === "waitlist") {
         await F.joinWaitlist({ email: F.cleanEmail(f.Email), first: f["First name"] || "", source: "5-Day Practice Challenge" });
         await patch(row.id, { "Joined Lab waitlist": true });
