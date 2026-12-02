@@ -30,8 +30,8 @@
   const copied = (v, list) => (list || []).some(x => { const a = norm(v), b = norm(x); return a.length > 12 && (a === b || (b.includes(a) && a.length > b.length * 0.8) || (a.includes(b) && b.length > a.length * 0.8)); });
   async function getNote(item, text, host, spoken, shown) {
     const ph = reveal(host, `<div class="note wait"><p class="lab">Practice partner note</p><p>Reading your response…</p></div>`);
-    try { const j = await call("note", { item, text, spoken: !!spoken, shown: shown || [] }); ph.innerHTML = noteCard(j.note); }
-    catch { ph.innerHTML = noteCard("Couldn’t load a note right now, but your response is saved. Keep going!"); }
+    try { const j = await call("note", { item, text, spoken: !!spoken, shown: shown || [] }); ph.innerHTML = noteCard(j.note); return j.note; }
+    catch { ph.innerHTML = noteCard("Couldn’t load a note right now, but your response is saved. Keep going!"); return ""; }
   }
   function respond(host, item, ask, ex, exTitle, shown) {
     return new Promise(res => {
@@ -42,9 +42,9 @@
         const v = $("#" + ta).value.trim(); if (v.length < 3) return $("#" + ta).focus();
         if (!warned && copied(v, (shown || []).map(x => x.say))) { warned = true; $("#" + hn).classList.remove("hide"); return; }
         e.target.disabled = true; $("#" + ta).readOnly = true; e.target.textContent = "Sent ✓";
-        const h = $("#" + hh); await getNote(item, v, h, false, (shown || []).map(x => `“${x.say}” (${x.why})`));
+        const h = $("#" + hh); const note = await getNote(item, v, h, false, (shown || []).map(x => `“${x.say}” (${x.why})`));
         if (ex) reveal(h, examples(exTitle || "A few other ways in", ex));
-        res({ v, h });
+        res({ v, h, note });
       };
     });
   }
@@ -56,7 +56,7 @@
     async write(it, panel) {
       panel.insertAdjacentHTML("beforeend", person(it.name, it.age, it.ctx, it.quote));
       const r = await respond(panel, it.id, it.ask || "What do you say?", it.ex, "Three ways other therapists might respond");
-      return `${it.name}: “${it.quote}”\nYou: ${r.v}`;
+      return `${it.name}: “${it.quote}”\nYou said: ${r.v}${r.note ? `\nPractice partner note: ${r.note}` : ""}`;
     },
     choose(it, panel) {
       return new Promise(res => {
@@ -66,7 +66,7 @@
           const i = +b.dataset.o, mine = it.o[i];
           panel.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; x.classList.add(k === i ? "mine" : "seen"); x.insertAdjacentHTML("beforeend", `<span class="tag ${it.o[k].g}">${TAG[it.o[k].g]}</span>`); });
           reveal(panel, `<div class="ex"><p class="lab">How each one tends to land</p>${it.o.map((o, k) => `<div class="exi"><p class="why"><b>${k === i ? "Your pick · " : ""}${TAG[o.g]}.</b> ${o.why}</p></div>`).join("")}</div>`);
-          res(`${it.name}: ${it.q}\nYou chose: ${mine.t} (${TAG[mine.g]})`);
+          res(`${it.name}: “${it.quote}”\n${it.q}\nYou chose: ${mine.t} (${TAG[mine.g]})\nWhy: ${mine.why}${mine.g === "best" ? "" : `\nTiffany’s pick: ${(it.o.find(o => o.g === "best") || {}).t || ""}`}`);
         });
       });
     },
@@ -91,8 +91,8 @@
             $("#" + sb).onclick = async ev => {
               const v = $("#" + ta).value.trim(); if (v.length < 3) return $("#" + ta).focus();
               ev.target.disabled = true; $("#" + ta).readOnly = true; ev.target.textContent = "Sent ✓";
-              await getNote(it.id, v, $("#" + h2), true);
-              res(`${it.name}: “${it.text}”\nYou heard: ${p.join(", ")}\nYou said: ${v}`);
+              const note = await getNote(it.id, v, $("#" + h2), true);
+              res(`${it.name}: “${it.text}”\nYou heard: ${p.join(", ")}\nWhat I hear: ${it.hear}\nYou said (out loud): ${v}${note ? `\nPractice partner note: ${note}` : ""}`);
             };
           };
         };
@@ -122,7 +122,7 @@
           const left = it.o.length - panel.querySelectorAll(".opt.seen").length;
           if (left) { tip = reveal(host, `<p class="hint">Tap ${left === 2 ? "the other two" : "the last one"} above to see where ${left === 2 ? "they" : "it"} would have gone.</p>`); return; }
           const r = await respond(host, it.id, `Now say it your way. What would you actually say to ${it.name}?`, null, null, it.o.map(x => ({ say: x.say, why: x.note })));
-          res(`${it.name}: “${it.quote}”\nFirst pick: “${it.o[first].say}”\nYour way: ${r.v}`);
+          res(`${it.name}: “${it.quote}”\nFirst pick: “${it.o[first].say}”\n${it.name} replied: “${it.o[first].reply}”\nYour way: ${r.v}${r.note ? `\nPractice partner note: ${r.note}` : ""}`);
         });
       });
     },
@@ -140,7 +140,7 @@
         const wrap = async () => {
           if (wrapping) return; wrapping = true; $("#" + cp).classList.add("hide"); $("#" + en).style.visibility = "hidden";
           const ph = reveal($("#" + hh), `<div class="note wait"><p class="lab">Your feedback</p><p>Reading your session…</p></div>`);
-          try { const j = await call("wrap", { history: hist }); ph.innerHTML = fb(j.feedback); S.saved.feedback = j.feedback; res(hist.map(m => `${m.who === "you" ? "You" : it.name}: ${m.text}`).join("\n")); }
+          try { const j = await call("wrap", { history: hist }); ph.innerHTML = fb(j.feedback); S.saved.feedback = j.feedback; S.saved[it.id] = hist.map(m => `${m.who === "you" ? "You" : it.name}: ${m.text}`).join("\n"); res(hist.map(m => `${m.who === "you" ? "You" : it.name}: ${m.text}`).join("\n")); }
           catch (e) { ph.innerHTML = `<div class="hint">${esc(e.message)}</div>`; wrapping = false; $("#" + cp).classList.remove("hide"); }
         };
         const send = async () => {
@@ -174,15 +174,15 @@
 
   /* ---------- screens ---------- */
   function tabs(cur) {
-    $("#tabs").innerHTML = `<button type="button" class="tb ${cur === "practice" ? "on" : ""}" data-v="practice">Practice</button><button type="button" class="tb ${cur === "toolkit" ? "on" : ""}" data-v="toolkit">Your toolkit</button>`;
-    document.querySelectorAll(".tb").forEach(b => b.onclick = () => (b.dataset.v === "toolkit" ? toolkit() : practice()));
+    $("#tabs").innerHTML = [["lesson", "Lesson"], ["practice", "Practice"], ["toolkit", "Toolkit"], ["answers", "My answers"]].map(([k, l]) => `<button type="button" class="tb ${cur === k ? "on" : ""}" data-v="${k}">${l}</button>`).join("");
+    document.querySelectorAll(".tb").forEach(b => b.onclick = () => ({ lesson, practice, toolkit, answers })[b.dataset.v]());
   }
   async function practice() {
     tabs("practice"); window.scrollTo({ top: 0 });
     const P = S.pack, main = $("#day");
     main.innerHTML = `<p class="kick">Practice Pack · ${P.items.length} clients</p><h2>${P.title}</h2><p class="lead">${P.intro}</p>`;
     const doneAll = P.items.every(i => S.saved[i.id]);
-    if (doneAll) { main.insertAdjacentHTML("beforeend", `<div class="done"><p class="big">You’ve finished this pack ✓</p><p>Your responses are saved. Want another round? Practice makes it stick.</p>${btn("again", "Practice again", "ghost")} ${btn("kit", "Open your toolkit")}</div>`); $("#again").onclick = () => run(main); $("#kit").onclick = toolkit; return; }
+    if (doneAll) { main.insertAdjacentHTML("beforeend", `<div class="done"><p class="big">You’ve finished this pack ✓</p><p>Your answers are saved. Want another round? Practice makes it stick.</p>${btn("ans", "See & save my answers")} ${btn("again", "Practice again", "ghost")}</div>`); $("#again").onclick = () => run(main); $("#ans").onclick = answers; return; }
     run(main);
   }
   async function run(main) {
@@ -198,20 +198,47 @@
       if (i < P.items.length - 1) await new Promise(r => { const nb = nid("n"); reveal(panel, btn(nb, "Next client →")); $("#" + nb).onclick = e => { e.target.remove(); r(); }; });
     }
     const dec = Date.now() < OFFER_ENDS;
-    reveal(main, `<div class="done"><p class="big">Pack complete ✓</p><p>Five first sessions, five different ways in. Now grab your toolkit for your next real one.</p>${btn("kit2", "Open your toolkit →")}</div>
+    reveal(main, `<div class="done"><p class="big">Pack complete ✓</p><p>Five first sessions, five different ways in. Save your answers, then grab your toolkit for your next real one.</p>${btn("ans2", "See & save my answers →")} ${btn("kit2", "Open your toolkit", "ghost")}</div>
       <div class="choice c-lab labcard" style="margin-top:22px">${dec ? `<span class="badge">December only</span>` : ""}<p class="lab">Want more practice like this?</p><h3>The Clinical Confidence Lab</h3>
       ${dec ? `<p class="price"><b>$37</b> for Week 1</p>` : ""}
       <ul class="perks"><li>Mini lessons from me on the skills, mindset, and moments that build real clinical confidence</li><li>A variety of ways to practice: writing, listening, choosing your next move, and live voice sessions</li><li>Real, personalized feedback on your responses</li><li>Your own confidence profile, so you can watch your growth week by week</li></ul>
       <a class="btn" href="/clinical-confidence-lab">See the Lab</a></div>`);
-    $("#kit2").onclick = toolkit;
+    $("#kit2").onclick = toolkit; $("#ans2").onclick = answers;
+  }
+  function lesson() {
+    tabs("lesson"); window.scrollTo({ top: 0 });
+    const L = S.pack.lesson;
+    $("#day").innerHTML = `<p class="kick">Mini lesson · from Tiffany</p><h2>${L.title}</h2><p class="lead big1">${L.lead}</p>
+      <div class="jobs">${L.jobs.map((j, i) => `<div class="job"><p class="jn">Job ${i + 1}</p><h3>${j.h}</h3><p>${j.p}</p><p class="lab" style="margin-top:12px">Try this</p><ul>${j.try.map(t => `<li>${t}</li>`).join("")}</ul></div>`).join("")}</div>
+      <div class="traps"><p class="lab" style="color:var(--peach)">Watch for these</p><h3>Five common first-session traps</h3>${L.traps.map((t, i) => `<div class="trap"><b>${i + 1}</b><div><p class="th">${t.h}</p><p>${t.p}</p></div></div>`).join("")}</div>
+      <div class="enough"><p class="lab">What “good enough” looks like</p><p>${L.enough}</p></div>
+      <div class="call"><p class="lab">Before you practice</p><p>${L.before}</p></div>
+      ${btn("go", "Start practicing →")}`;
+    $("#go").onclick = practice;
   }
   function toolkit() {
     tabs("toolkit"); window.scrollTo({ top: 0 });
     const P = S.pack;
-    $("#day").innerHTML = `<p class="kick">Your intervention toolkit</p><h2>${P.title} toolkit</h2><p class="lead">Ready-to-use language and tools for your next real ${P.title.toLowerCase().replace(/s$/, "")}. Make them your own.</p>
-      <div class="kitlist">${P.toolkit.map((k, i) => `<div class="blk"><p class="lab">Tool ${i + 1}</p><h3>${k.h}</h3>${k.body ? `<p>${k.body}</p>` : ""}${k.list ? `<ul>${k.list.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${k.note ? `<p class="small">${k.note}</p>` : ""}</div>`).join("")}</div>
+    $("#day").innerHTML = `<div class="kithead"><p class="kick">Your intervention toolkit</p><h2>${P.title} <em>toolkit</em></h2><p class="lead">Ready-to-use language for your next real first session. Read them out loud a few times, then make them sound like you.</p></div>
+      <div class="kitlist">${P.toolkit.map((k, i) => `<div class="tool"><div class="toolh"><span class="tn">${String(i + 1).padStart(2, "0")}</span><h3>${k.h}</h3></div>
+        ${k.when ? `<p class="when"><b>Use it:</b> ${k.when}</p>` : ""}
+        ${k.say ? `<p class="lab">Try saying</p><div class="say2">${k.say.replace(/^“|”$/g, "")}</div>` : ""}
+        ${k.list ? `<p class="lab">Try saying</p><ul class="tl">${k.list.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
+        ${k.fill ? `<p class="lab">Fill it in together</p><div class="fill">${k.fill.map(x => `<p>${x.replace(/_{3,}/g, '<span class="blank"></span>')}</p>`).join("")}</div>` : ""}
+        ${k.note ? `<p class="tip">💡 ${k.note}</p>` : ""}</div>`).join("")}</div>
       ${btn("pr", "Print or save as PDF", "ghost")}`;
-    $("#pr").onclick = () => window.print();
+    $("#pr").onclick = () => { document.body.dataset.print = "kit"; window.print(); };
+  }
+  function answers() {
+    tabs("answers"); window.scrollTo({ top: 0 });
+    const P = S.pack, done = P.items.filter(i => S.saved[i.id]);
+    const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    $("#day").innerHTML = `<div class="anshead"><p class="kick">My answers · ${esc(P.title)}</p><h2>${esc(S.first ? S.first + "’s" : "My")} practice</h2><p class="small">${today} · The Confident Clinician Practice Pack</p></div>
+      ${done.length ? `<div class="rbtns noprint">${btn("pdf", "Save as PDF")}</div>` : `<div class="hint">Your answers will show up here as you practice. ${btn("gp", "Start practicing", "ghost")}</div>`}
+      ${P.items.map((it, i) => S.saved[it.id] ? `<div class="ans"><p class="lab">${i + 1} · ${it.kind} · ${it.name}, ${it.age}</p><p class="rtext">${esc(S.saved[it.id]).split("\n").map(l => l.replace(/^([A-Z][^:]{1,40}):/, "<b>$1:</b>")).join("\n")}</p>${it.type === "chat" && S.saved.feedback ? fb(S.saved.feedback) : ""}</div>` : "").join("")}
+      <p class="disc">Fictional clients. Professional education, not supervision, therapy, or crisis support.</p>`;
+    const pdf = $("#pdf"); if (pdf) pdf.onclick = () => { document.body.dataset.print = "answers"; window.print(); };
+    const gp = $("#gp"); if (gp) gp.onclick = practice;
   }
 
   async function boot() {
@@ -228,7 +255,8 @@
     try { const s = await call("state"); Object.assign(S, { pack: s.pack, saved: s.saved || {}, first: s.first }); }
     catch (e) { app.innerHTML = `<main id="day"><div class="locked"><p class="big">That link didn’t work</p><p>${esc(e.message)}</p></div></main>`; return; }
     $("#hi").textContent = S.first ? `Hi, ${S.first}` : "";
-    practice();
+    const any = S.pack.items.some(i => S.saved[i.id]);
+    any ? practice() : lesson();
   }
   boot();
 })();

@@ -38,7 +38,41 @@
     .blk{margin-top:14px;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:18px 20px}.blk h3{font-size:24px;margin:4px 0 6px}
     .blk ul{list-style:none;display:grid;gap:6px;margin-top:6px}.blk li{position:relative;padding-left:20px}.blk li:before{content:"";position:absolute;left:3px;top:.65em;width:7px;height:7px;border-radius:50%;background:var(--terra)}
     .labcard .price{margin-top:8px}
-    @media print{.top,footer,#pr,.tb{display:none!important}.blk{break-inside:avoid;border-color:#ccc}}
+    #tabs{flex-wrap:wrap}.tb{flex:1 1 calc(50% - 8px);padding:9px 6px;font-size:13px}
+    @media(min-width:560px){.tb{flex:1}}
+    .big1{font-size:18px;color:var(--forest)}
+    .jobs{display:grid;gap:14px;margin-top:18px}
+    .job{background:var(--white);border:1px solid var(--line);border-radius:24px;padding:20px}
+    .job .jn{display:inline-block;background:var(--forest);color:var(--peach);border-radius:999px;padding:5px 12px;font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+    .job h3{font-size:28px;margin:10px 0 6px}
+    .job ul,.tl{list-style:none;display:grid;gap:8px;margin-top:6px}
+    .job li,.tl li{position:relative;padding-left:22px;font-size:16px}.job li:before,.tl li:before{content:"";position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--terra)}
+    .traps{margin-top:22px;background:var(--forest);color:var(--cream);border-radius:26px;padding:22px}
+    .traps h3{font-size:28px;margin:6px 0 10px}
+    .trap{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-top:1px solid rgba(246,242,235,.15)}
+    .trap b{width:30px;height:30px;border-radius:50%;background:var(--terra);color:#fff;display:grid;place-items:center;font-size:14px}
+    .trap .th{font:600 20px "Cormorant Garamond",serif;color:var(--peach)}.trap p{font-size:15px}
+    .enough{margin-top:18px;background:#FBEDE5;border-radius:22px;padding:18px 20px}.enough p:last-child{font:600 22px/1.25 "Cormorant Garamond",serif;margin-top:6px}
+    .kithead h2 em{color:var(--terra)}
+    .kitlist{display:grid;gap:16px;margin-top:18px}
+    .tool{background:var(--white);border:1px solid var(--line);border-radius:24px;padding:20px;break-inside:avoid}
+    .toolh{display:flex;gap:12px;align-items:center}
+    .tn{flex:none;width:44px;height:44px;border-radius:14px;background:var(--forest);color:var(--peach);display:grid;place-items:center;font:600 20px "Cormorant Garamond",serif}
+    .tool h3{font-size:24px;line-height:1.1}
+    .when{margin:12px 0 14px;font-size:14px;color:var(--olive);background:var(--sand);border-radius:12px;padding:8px 12px}.when b{color:var(--terra)}
+    .say2{margin-top:6px;background:var(--forest);color:var(--cream);border-radius:20px 20px 20px 6px;padding:16px 18px;font:600 20px/1.35 "Cormorant Garamond",serif}
+    .fill{margin-top:6px;display:grid;gap:10px}.fill p{font:600 20px/1.6 "Cormorant Garamond",serif}
+    .blank{display:inline-block;min-width:110px;border-bottom:2px solid var(--terra);margin:0 4px;transform:translateY(-4px)}
+    .tip{margin-top:12px;font-size:14px;color:var(--ink);background:#FBEDE5;border-radius:12px;padding:8px 12px}
+    .anshead h2{font-size:40px;margin:6px 0 2px}
+    .ans{margin-top:16px;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:18px 20px;break-inside:avoid}
+    .ans .rtext{white-space:pre-line;font-size:15px;color:var(--forest);margin-top:8px;line-height:1.55}
+    @media print{
+      .top,footer,#pr,.tb,.noprint,.btn,.disc{display:none!important}
+      body{background:#fff}
+      body[data-print="answers"] .ans,body[data-print="kit"] .tool{border-color:#ddd}
+      .say2{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    }
   </style>
 </head>
 <body>
@@ -49,6 +83,6 @@
   </div></header>
   <div class="wrap" id="app"><main id="day"><p class="small">Loading your pack…</p></main></div>
   <footer><div class="wrap"><p>Fictional clients. Professional education, not supervision, therapy, or crisis support.</p><p style="margin-top:8px"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a></p></div></footer>
-  <script src="/pack.js?v=1"></script>
+  <script src="/pack.js?v=3"></script>
 </body>
 </html>

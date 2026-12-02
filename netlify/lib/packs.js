@@ -22,7 +22,25 @@ const PRODUCTS = {
 
 const FIRST_SESSIONS = {
   title: "First Sessions",
-  intro: "The first session sets the tone for everything after it. Five clients, five first-session moments, five different ways to practice. Then keep the intervention toolkit for your next real first session.",
+  intro: "The first session sets the tone for everything after it. Start with the mini lesson, practice with five clients, then keep the intervention toolkit for your next real first session.",
+  lesson: {
+    title: "The first session, <em>simplified</em>",
+    lead: "A first session isn’t an intake form with feelings. It’s the first time this person decides whether it’s safe to come back. That takes pressure off you: you don’t have to fix anything today. You have three jobs.",
+    jobs: [
+      { h: "Help them feel safe with you", p: "Warmth comes before questions. Most clients walk in nervous, unsure what to say, or half-convinced this won’t help.", try: ["Name the nerves gently: “A lot of people feel a little awkward the first time.”", "Let them know they can share as much or as little as feels okay.", "Slow your pace. Calm is contagious."] },
+      { h: "Set the frame", p: "A clear frame calms anxious clients. People relax when they know how this works, what stays private, and what happens next.", try: ["Explain how today will go in two or three sentences, not a lecture.", "Cover confidentiality and its limits in plain words.", "Mention time: how long sessions are and how you’ll end."] },
+      { h: "Understand why now", p: "You don’t need their whole history today. You need to understand what brought them in now, and what they hope will be different.", try: ["“What made you reach out now, rather than six months ago?”", "“If this really helped, what would be different?”", "Listen for the reason under the reason."] },
+    ],
+    traps: [
+      { h: "Interview mode", p: "Firing off intake questions to finish the paperwork. The client answers, but doesn’t feel known." },
+      { h: "Over-explaining", p: "A long speech about your approach. Two or three plain sentences is plenty." },
+      { h: "Promising outcomes", p: "“I can definitely help you.” Warm, but it’s a promise you can’t keep yet." },
+      { h: "Fixing too fast", p: "Advice in the first 20 minutes, before you understand the problem or the person." },
+      { h: "Running out of time", p: "Skipping the ending. Save five minutes to reflect back what you heard and say what happens next." },
+    ],
+    enough: "Good enough looks like this: they leave feeling heard, knowing what happens next, and with one small reason to come back.",
+    before: "As you practice, notice your first instinct with each client. Then ask yourself: which of the three jobs does it serve?",
+  },
   items: [
     { id: "fs1", type: "write", kind: "Write it", name: "Rina", age: 32, ctx: "Two minutes in. She sets her bag down and looks at you, waiting.", quote: "So… how does this work? Do I just start talking?",
       ask: "What do you say?",
@@ -47,12 +65,12 @@ const FIRST_SESSIONS = {
       goal: "Help her feel safe enough to share what actually brought her in. Build connection first. You’ll get feedback at the end." },
   ],
   toolkit: [
-    { h: "A warm opening that sets the frame", body: "“Before we dive in, I’ll tell you a little about how today usually goes. Mostly, I’ll be getting to know you and what brought you here. You can share as much or as little as feels okay, and you can ask me anything along the way. Does that sound alright?”" },
-    { h: "Confidentiality in plain words", body: "“What you say here stays between us, with a few important exceptions. If I’m worried about your safety or someone else’s, or if a court orders it, I may have to share information. If that ever happens, I’ll talk with you about it first whenever I can. What questions do you have about that?”", note: "Swap in the exact limits that apply in your state and setting." },
-    { h: "“Why now?” questions", list: ["What made you reach out now, rather than six months ago?", "If therapy really helped, what would be different in your day-to-day?", "What have you already tried? What helped, even a little?", "Is there anything you want me to know that’s hard to say out loud?"] },
-    { h: "A collaborative goal snapshot", body: "Fill it in together: “By ____, I’d like to notice ____. One small sign that things are moving would be ____.”", note: "Keep it in their words. Revisit it in session four or five." },
-    { h: "When they ask “How long will this take?”", body: "“It’s different for everyone, and I don’t want to guess before I know you better. Here’s what I can tell you: we’ll check in regularly about whether this is helping, and if it isn’t, we’ll change the plan together.”" },
-    { h: "Closing the first session", list: ["“Let me share what I heard today, and you tell me what I got right or wrong.”", "“What was it like to talk about this today?”", "“Is there anything you wish I’d asked?”", "“Here’s what I’m thinking for next time…”"] },
+    { h: "A warm opening that sets the frame", when: "The first minute, before any questions.", say: "“Before we dive in, I’ll tell you a little about how today usually goes. Mostly, I’ll be getting to know you and what brought you here. You can share as much or as little as feels okay, and you can ask me anything along the way. Does that sound alright?”" },
+    { h: "Confidentiality in plain words", when: "Early in the first session, and anytime a client asks “who will know?”", say: "“What you say here stays between us, with a few important exceptions. If I’m worried about your safety or someone else’s, or if a court orders it, I may have to share information. If that ever happens, I’ll talk with you about it first whenever I can. What questions do you have about that?”", note: "Swap in the exact limits that apply in your state and setting." },
+    { h: "“Why now?” questions", when: "After they’ve settled in. Pick one or two, not all four.", list: ["What made you reach out now, rather than six months ago?", "If therapy really helped, what would be different in your day-to-day?", "What have you already tried? What helped, even a little?", "Is there anything you want me to know that’s hard to say out loud?"] },
+    { h: "A collaborative goal snapshot", when: "The last third of the session, once you understand what brought them in.", fill: ["By ____, I’d like to notice ____.", "One small sign that things are moving would be ____."], note: "Keep it in their words. Revisit it in session four or five." },
+    { h: "When they ask “How long will this take?”", when: "Whenever it comes up. It usually means they’re hopeful and a little impatient.", say: "“It’s different for everyone, and I don’t want to guess before I know you better. Here’s what I can tell you: we’ll check in regularly about whether this is helping, and if it isn’t, we’ll change the plan together.”" },
+    { h: "Closing the first session", when: "The last five minutes. Protect this time.", list: ["“Let me share what I heard today, and you tell me what I got right or wrong.”", "“What was it like to talk about this today?”", "“Is there anything you wish I’d asked?”", "“Here’s what I’m thinking for next time…”"] },
   ],
 };
 
