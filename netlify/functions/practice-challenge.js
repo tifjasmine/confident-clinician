@@ -256,6 +256,13 @@ exports.handler = async event => {
       return json(200, { ok: true, feedback });
     }
 
+    if (b.action === "buy") {
+      if (!F.decOfferOpen()) return json(200, { ok: false, closed: true, message: "The December offer has ended. Join the waitlist instead!" });
+      const r = await F.reserve({ email: F.cleanEmail(f.Email), first: f["First name"] || "", source: F.CHALLENGE_SOURCE, noCap: true });
+      if (r.paid) return json(200, { ok: true, paid: true });
+      return json(200, { ok: true, pay: F.payPath(r.id) });
+    }
+
     if (b.action === "click") {
       if (b.what === "live") { const note = [clip(b.want, 1200) && `Wants to practice: ${clip(b.want, 1200)}`, clip(b.times, 300) && `Best times: ${clip(b.times, 300)}`].filter(Boolean).join("\n"); await patch(row.id, { "Wants live session": true, "Live session note": note || "(no details)" }); }
       if (b.what === "waitlist") {

@@ -16,6 +16,11 @@ const TOTAL = 10;
 const COHORT = "Founding Spots · Week 1 opens Dec 1, 2026";
 const OPENS_AT = Date.parse("2026-12-01T05:00:00Z"); /* Dec 1, 12:00 am Eastern */
 const PAY_CLOSES_AT = Date.parse(process.env.LAB_FOUNDING_PAY_CLOSES || "2026-12-02T05:00:00Z"); /* end of Dec 1, Eastern */
+/* December offer: people who finish the free 5-Day Practice Challenge can buy Week 1 for $37 through Dec 31 (no 10-spot cap). */
+const CHALLENGE_SOURCE = "5-Day Practice Challenge";
+const DEC_CLOSES_AT = Date.parse(process.env.LAB_DEC_OFFER_CLOSES || "2027-01-01T05:00:00Z"); /* end of Dec 31, Eastern */
+const decOfferOpen = () => Date.now() < DEC_CLOSES_AT;
+const isDecOffer = row => String(row?.fields?.["Came from"] || "").includes(CHALLENGE_SOURCE) && decOfferOpen();
 const TEST_EMAILS = ["studentpreview@theconfidentclinician.me"];
 
 const labToken = () => process.env.AIRTABLE_LAB_TOKEN || process.env.AIRTABLE_ACCESS_TOKEN;
@@ -64,11 +69,15 @@ const paidCount = () => countStatus(`{Status}='Paid'`);
 const spotsLeft = async () => Math.max(0, TOTAL - await paidCount()); /* sign-ups are unlimited; the first 10 to pay get the spots */
 
 /* Save a spot (free). Same email again = the same spot. */
-async function reserve({ email, first, source }) {
+async function reserve({ email, first, source, noCap }) {
   const f = encodeURIComponent(`AND(LOWER({Email})='${fstr(email)}',{Status}!='Released')`);
   const found = (await at(LAB_BASE, `${SPOTS}?maxRecords=1&filterByFormula=${f}`)).records?.[0];
-  if (found) return { id: found.id, already: true, paid: found.fields?.Status === "Paid" };
-  if (!isTest(email) && (await spotsLeft()) <= 0) return { full: true };
+  if (found) {
+    const was = String(found.fields?.["Came from"] || "");
+    if (noCap && source && !was.includes(source)) await at(LAB_BASE, SPOTS, "PATCH", { records: [{ id: found.id, fields: { "Came from": was ? `${was} · ${source}` : source } }] });
+    return { id: found.id, already: true, paid: found.fields?.Status === "Paid" };
+  }
+  if (!noCap && !isTest(email) && (await spotsLeft()) <= 0) return { full: true };
   const r = await at(LAB_BASE, SPOTS, "POST", { records: [{ fields: { Email: email, "First name": first, Status: "Reserved", "Reserved at": new Date().toISOString(), "Came from": source, Test: isTest(email) } }], typecast: true });
   await notifyOwner(`New founding list sign-up: ${first}`, [["Name", first], ["Email", email], ["Came from", source || "Not known"], ["Status", "Reserved (not paid yet)"]], email);
   return { id: r.records[0].id };
@@ -109,7 +118,7 @@ async function checkout({ origin, email, first, rowId }) {
     "payment_intent_data[description]": "Clinical Confidence Lab: Founding Spot (Week 1)",
     submit_type: "pay",
     allow_promotion_codes: "true", /* lets Tiffany use Stripe promo codes (e.g. for testing) */
-    "custom_text[submit][message]": "Week 1 opens December 1. Right after you pay, you’ll get an email with how to sign in.",
+    "custom_text[submit][message]": Date.now() >= OPENS_AT ? "Week 1 is open now. Right after you pay, you’ll get an email with how to sign in." : "Week 1 opens December 1. Right after you pay, you’ll get an email with how to sign in.",
     expires_at: String(Math.floor(Date.now() / 1000) + 31 * 60),
     success_url: `${origin}/lab-video?founding=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/lab-video?founding=later`,
@@ -167,4 +176,4 @@ const foundingNotOpenYet = cohort => String(cohort || "") === COHORT && Date.now
 
 const payPath = id => `/.netlify/functions/lab-founding?pay=${id}`;
 
-module.exports = { payPath, PRICE_ID, PRODUCT, TOTAL, COHORT, OPENS_AT, PAY_CLOSES_AT, text, cleanEmail, isTest, spotsLeft, paidCount, reserve, getRow, setCheckoutId, checkout, stripe, markPaid, joinWaitlist, sessionIsFounding, foundingNotOpenYet };
+module.exports = { CHALLENGE_SOURCE, DEC_CLOSES_AT, decOfferOpen, isDecOffer, payPath, PRICE_ID, PRODUCT, TOTAL, COHORT, OPENS_AT, PAY_CLOSES_AT, text, cleanEmail, isTest, spotsLeft, paidCount, reserve, getRow, setCheckoutId, checkout, stripe, markPaid, joinWaitlist, sessionIsFounding, foundingNotOpenYet };

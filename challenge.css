@@ -122,3 +122,16 @@ footer a{margin-right:14px}
 .liveform{margin-top:14px}.liveform label{display:block;margin-top:12px;font-size:14px;font-weight:600}.liveform label span{font-weight:400;opacity:.7}
 .liveform textarea,.liveform input{width:100%;margin-top:6px;border:0;border-radius:14px;background:var(--cream);padding:12px 14px;font:400 16px Jost,sans-serif;color:var(--forest)}
 .liveform .sent{margin-top:6px;color:var(--peach);font-weight:500}
+.next{margin-top:30px}.next h2{font-size:36px;margin:6px 0 4px}
+.choices{display:grid;gap:14px;margin-top:16px}
+@media(min-width:640px){.choices{grid-template-columns:1fr 1fr}}
+.choice{position:relative;border-radius:26px;padding:24px 22px;display:flex;flex-direction:column}
+.choice h3{font-size:30px;margin:8px 0 8px;line-height:1.05}
+.choice .btn{align-self:flex-start}
+.c-live{background:var(--forest);color:var(--cream)}.c-live .lab{color:var(--peach)}
+.c-lab{background:#FBEDE5;border:2px solid var(--terra)}
+.badge{position:absolute;top:-12px;right:18px;background:var(--terra);color:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.price{font-size:18px;color:var(--ink)}.price b{font:600 44px/1 "Cormorant Garamond",serif;color:var(--terra);margin-right:4px}
+.perks{list-style:none;margin-top:10px;display:grid;gap:6px}.perks li{position:relative;padding-left:22px;font-size:15px}.perks li:before{content:"✓";position:absolute;left:0;color:var(--terra);font-weight:700}
+.choice .fine{font-size:13px;color:var(--olive);margin-top:10px}
+@media print{body.printing .next{display:none!important}}

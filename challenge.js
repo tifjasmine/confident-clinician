@@ -353,19 +353,27 @@
 
 
   /* ---------- Finish ---------- */
+  const DEC_OFFER_ENDS = Date.parse("2027-01-01T05:00:00Z"); /* Week 1 for $37 through Dec 31 (Eastern) */
   async function finish(main) {
+    const dec = Date.now() < DEC_OFFER_ENDS;
     main.innerHTML = `<div class="fin"><p class="kick">5 days. 5 ways to practice.</p><h2>You did it, ${esc(S.first || "friend")}.</h2>
       <p>You wrote, judged, listened, spoke out loud, held tough moments, and talked it through live. That’s what confidence is made of: practice.</p></div>
-      <div class="offer o1"><p class="lab">Want real feedback from me?</p><h3>A live practice session with Tiffany</h3>
-        <p>We meet on Zoom. I play the client, you practice in real time, and then I give you honest, specific feedback you can use in your next session.</p>
-        ${LIVE_URL ? `<a class="btn light" id="live" href="${LIVE_URL}" target="_blank" rel="noopener">Book my session</a>` : `<button type="button" class="btn light" id="live">I’m interested</button>
-        <div class="liveform hide" id="lf"><label>What would you like to practice with me?</label><textarea id="lw" rows="3" placeholder="e.g. clients who shut down, first sessions, when someone cries…"></textarea>
-        <label>Best days or times for you <span>(optional)</span></label><input id="lt" placeholder="e.g. weekday evenings, Saturday mornings">
-        <button type="button" class="btn light" id="ls">Send my request</button></div>`}</div>
+      <div class="next"><p class="kick">Ready for more?</p><h2>Choose your <em>next step</em></h2>
+      <div class="choices">
+        <div class="choice c-live"><p class="lab">Option 1 · Practice live with me</p><h3>A live session with Tiffany</h3>
+          <p>We meet on Zoom. I play the client, you practice in real time, and then I give you honest, specific feedback you can use in your next session.</p>
+          ${LIVE_URL ? `<a class="btn light" id="live" href="${LIVE_URL}" target="_blank" rel="noopener">Book my session</a>` : `<button type="button" class="btn light" id="live">I’m interested</button>
+          <div class="liveform hide" id="lf"><label>What would you like to practice with me?</label><textarea id="lw" rows="3" placeholder="e.g. clients who shut down, first sessions, when someone cries…"></textarea>
+          <label>Best days or times for you <span>(optional)</span></label><input id="lt" placeholder="e.g. weekday evenings, Saturday mornings">
+          <button type="button" class="btn light" id="ls">Send my request</button></div>`}
+        </div>
+        <div class="choice c-lab">${dec ? `<span class="badge">December only</span>` : ""}<p class="lab">Option 2 · Keep practicing on your own time</p><h3>Join the Clinical Confidence Lab</h3>
+          ${dec ? `<p class="price"><b>$37</b> for Week 1</p>` : ""}
+          <ul class="perks"><li>Short lessons from me on what’s really happening in hard moments</li><li>More clients, voice sessions, and live practice like Day 5</li><li>A confidence profile you keep and build on</li></ul>
+          ${dec ? `<button type="button" class="btn" id="buy">Start Week 1 for $37</button><p class="fine">Start today. Weeks 2–4 open January 1 ($167).</p>` : `<button type="button" class="btn" id="wl">Join the waitlist</button><p class="fine">Be the first to hear when the Lab opens again.</p>`}
+        </div>
+      </div></div>
       <div class="resp" id="resp"><p class="lab">Your responses</p><h3>Everything you practiced</h3><p class="small">Loading…</p></div>
-      <div class="offer o2"><p class="lab">Keep practicing</p><h3>The Clinical Confidence Lab</h3>
-        <p>Four weeks of short lessons from me and practice like this, with more clients, voice sessions, and a confidence profile you keep. Join the waitlist to hear first when it opens.</p>
-        <button type="button" class="btn" id="wl">Join the waitlist</button></div>
       <p class="disc">Clients in this challenge are fictional. This is professional education, not clinical supervision, therapy, or crisis support.</p>`;
     if (LIVE_URL) $("#live").onclick = () => { call("click", { what: "live" }).catch(() => {}); };
     else {
@@ -375,7 +383,15 @@
         $("#lf").innerHTML = `<p class="sent">Got it! ✓ I’ll email you within a couple of business days with times and details. Keep an eye on your inbox.</p>`;
       });
     }
-    $("#wl").onclick = e => withBusy(e.target, "Adding you…", async () => { await call("click", { what: "waitlist" }); e.target.textContent = "You’re on the list ✓"; });
+    const bb = $("#buy");
+    if (bb) bb.onclick = e => withBusy(e.target, "Opening checkout…", async () => {
+      const j = await call("buy");
+      if (j.paid) { e.target.outerHTML = `<p class="sent">You’re already in! <a href="/course/lab">Sign in to the Lab →</a></p>`; return; }
+      if (window.gtag) gtag("event", "challenge_lab_checkout");
+      location.href = j.pay;
+    });
+    const wl = $("#wl");
+    if (wl) wl.onclick = e => withBusy(e.target, "Adding you…", async () => { await call("click", { what: "waitlist" }); e.target.textContent = "You’re on the list ✓"; });
     const R = $("#resp");
     let j; try { j = await call("responses"); } catch { j = { days: { 1: local.d1, 2: local.d2, 3: local.d3, 4: local.d4 }, feedback: S.feedback }; }
     const secs = [[1, "Day 1 · Write it"], [2, "Day 2 · Read the moment"], [3, "Day 3 · Listen & say it out loud"], [4, "Day 4 · Tough moments"], [5, "Day 5 · Live chat with Jess"]].filter(([n]) => j.days && j.days[n]);
