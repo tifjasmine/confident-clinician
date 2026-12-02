@@ -305,10 +305,7 @@
         <div class="liveform hide" id="lf"><label>What would you like to practice with me?</label><textarea id="lw" rows="3" placeholder="e.g. first sessions, clients who shut down, when someone cries…"></textarea>
         <label>Best days or times for you <span>(optional)</span></label><input id="lt" placeholder="e.g. weekday evenings">
         <button type="button" class="btn light" id="ls">Send my request</button></div></div>
-      <div class="more"><a href="/practice-packs"><b>More Practice Packs</b><span>The Quiet Client, Pushback & Ruptures, and Big Emotions are coming soon.</span></a>
-        <a href="/practice-challenge"><b>Free 5-Day Practice Challenge</b><span>One new practice in your inbox each morning, with new clients.</span></a>
-        <a href="/stuck-spot-quiz"><b>What’s your stuck spot?</b><span>A free 2-minute quiz on where your confidence gets stuck.</span></a>
-        <a href="/supervisor-toolkit"><b>For your supervisor</b><span>The Supervisor’s Practice Toolkit brings practice into supervision.</span></a></div>`;
+      <div class="more"><a href="/supervisor-toolkit"><b>For your supervisor</b><span>The Supervisor’s Practice Toolkit brings practice like this into supervision.</span></a></div>`;
     $("#live").onclick = e => { e.target.classList.add("hide"); $("#lf").classList.remove("hide"); $("#lw").focus(); };
     $("#ls").onclick = async e => { e.target.disabled = true; e.target.textContent = "Sending…";
       try { await call("live", { want: $("#lw").value.trim(), times: $("#lt").value.trim() }); $("#lf").innerHTML = `<p class="sent">Got it! ✓ I’ll email you within a couple of business days with times and details.</p>`; }
