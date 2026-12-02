@@ -4,8 +4,10 @@
    POST { action:"signup", first, email, source }      -> { ok, t } (new) or { ok, existing:true } (link re-sent by email)
    POST { action:"state", t }                          -> { ok, first, open, done, saved }
    POST { action:"save", t, day, text }                -> { ok }
-   POST { action:"note", t, day, text }                -> { ok, note }     short practice-partner note on a typed response
-   POST { action:"audio", t }                          -> { ok, audio }    Day 3 client clip (mp3, base64)
+   POST { action:"note", t, item, text, spoken }                -> { ok, note }     short practice-partner note on a typed response
+   POST { action:"audio", t, clip }                    -> { ok, audio }    Day 3 client clip (mp3, base64)
+   POST { action:"transcribe", t, audio, mime }        -> { ok, text }     Day 3 spoken response
+   POST { action:"responses"|"sendcopy", t }          -> all answers / email a copy
    POST { action:"chat", t, history }                  -> { ok, reply }    Day 5 live chat with Jess
    POST { action:"wrap", t, history }                  -> { ok, feedback } Day 5 feedback, saved
    POST { action:"click", t, what:"live"|"waitlist" }  -> { ok }
@@ -19,8 +21,11 @@ const MODEL = process.env.LAB_AI_MODEL || "claude-sonnet-5-5";
 const FAST = process.env.LAB_VOICE_MODEL || "claude-haiku-5-5";
 const DAYS = 5;
 const DAY_FIELD = { 1: "Day 1", 2: "Day 2", 3: "Day 3", 4: "Day 4" };
-const CARMEN_VOICE = process.env.CHALLENGE_VOICE_CARMEN || "aura-2-cora-en";
-const CARMEN_LINE = "It's been a good week. Really. My sister moved out on Sunday, so the house is quiet now. Which is nice, I guess.";
+const CLIPS = {
+  carmen: { voice: "aura-2-cora-en", text: "It's been a good week. Really. My sister moved out on Sunday, so the house is quiet now. Which is nice, I guess." },
+  dev: { voice: "aura-2-arcas-en", text: "Yeah, no, it's whatever. They promoted Jake instead of me. Good for Jake. Seriously." },
+  ruth: { voice: "aura-2-vesta-en", text: "My kids keep telling me I should get out more. Join a club or something. I tell them I'm fine. I've got the TV." },
+};
 const MAX_TURNS = 8;
 
 const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: JSON.stringify(body) });
@@ -85,10 +90,19 @@ async function claude(sys, messages, model, maxTokens) {
 /* ---- DRAFT clinical content for Tiffany's review ---- */
 const VOICE = `You write as a warm, experienced clinical educator talking to a newer therapist. Plain, kind, specific. No jargon, no theory names, no named frameworks, no acronyms, no steps or models. Never grade or score. Never say "AI". Use "you".`;
 const NOTE_CTX = {
-  1: `Client: Nia, 26, first session, looking at the floor. She said: "Honestly? I don't really know why I'm here. My mom kind of made me come."`,
-  2: `Client: Owen, 34. The therapist had been asking about work, and Owen said: "Not really. I mean... my dad always said complaining is for people who can't handle it." The therapist in the transcript moved on to problem-solving. The trainee is writing what they'd say right after Owen's line.`,
-  3: `Client: Carmen, 41, said in a flat voice: "It's been a good week. Really. My sister moved out on Sunday, so the house is quiet now. Which is nice, I guess."`,
+  "1a": `Client: Nia, 26, first session, looking at the floor: "Honestly? I don't really know why I'm here. My mom kind of made me come."`,
+  "1b": `Client: Hank, 58, arms crossed, first session: "My wife thinks I drink too much. I'm here so she'll get off my back."`,
+  "1c": `Client: Zoe, 19, fourth session, suddenly tearing up: "I don't even know why I'm crying. This is so stupid."`,
+  "1d": `Client: Marisol, 45, second session, half-smiling: "Can I ask... are you even old enough to be a therapist? No offense."`,
+  "1e": `Client: Kenji, 37. The therapist just asked about his brother. Long pause, then: "Can we talk about something else?"`,
+  "3a": `Client: Carmen, 41, flat, tired voice: "It's been a good week. Really. My sister moved out on Sunday, so the house is quiet now. Which is nice, I guess." What may be underneath: loneliness, loss, maybe numbness.`,
+  "3b": `Client: Dev, 30, quick, clipped, with a short laugh: "Yeah, no, it's whatever. They promoted Jake instead of me. Good for Jake. Seriously." What may be underneath: hurt, humiliation, anger he's covering.`,
+  "3c": `Client: Ruth, 67, slow and even: "My kids keep telling me I should get out more. Join a club or something. I tell them I'm fine. I've got the TV." What may be underneath: loneliness, maybe grief, pride.`,
+  "4a": `Client: Eli, 23, third session about the same decision (job in Denver or stay near family): "Can I just ask you something? What would you do if you were me?"`,
+  "4b": `Client: Nadia, 35, mother of two, second session: "Do you have kids? Because honestly, I don't think you can get this unless you do."`,
+  "4c": `Client: Victor, 44, sixth session, near the end: "I think I'm going to stop coming. I'm just not sure this is working."`,
 };
+const NOTE_SPOKEN = "The response was spoken out loud and transcribed, so ignore small transcription slips and filler words.";
 const NOTE_SYS = `${VOICE}
 A newer therapist typed what they would say next to a fictional client. Write a short note back (2 to 3 sentences, under 60 words total):
 1. One specific thing their response does well, quoting a few of their own words.
@@ -118,20 +132,32 @@ How far Jess opened up
 (1 sentence, kind and honest: she stayed near the surface, started to share about her dad, or got to the deepest layer)
 Keep it under 130 words total. If the session was very short, say so kindly and base the feedback on what's there.`;
 
-/* Day 3 clip, kept in memory between calls on a warm function */
-let carmenCache = null;
-async function carmenAudio() {
-  if (carmenCache) return carmenCache;
-  const key = process.env.TESTING_DEEPGRAM; if (!key) throw new Error("No voice key");
+/* Day 3 clips, kept in memory between calls on a warm function */
+const clipCache = {};
+const DG = () => process.env.TESTING_DEEPGRAM;
+async function clipAudio(id) {
+  if (clipCache[id]) return clipCache[id];
+  const c = CLIPS[id]; if (!c) throw new Error("No clip");
+  if (!DG()) throw new Error("No voice key");
   let res;
   for (let n = 0; n < 3; n++) {
-    res = await fetch(`https://api.deepgram.com/v1/speak?model=${encodeURIComponent(CARMEN_VOICE)}&encoding=mp3`, {
-      method: "POST", headers: { Authorization: `Token ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ text: CARMEN_LINE }) });
+    res = await fetch(`https://api.deepgram.com/v1/speak?model=${encodeURIComponent(c.voice)}&encoding=mp3`, {
+      method: "POST", headers: { Authorization: `Token ${DG()}`, "Content-Type": "application/json" }, body: JSON.stringify({ text: c.text }) });
     if (res.ok) break; await sleep(400 * (n + 1));
   }
   if (!res.ok) throw new Error(`TTS ${res.status}`);
-  carmenCache = Buffer.from(await res.arrayBuffer()).toString("base64");
-  return carmenCache;
+  return (clipCache[id] = Buffer.from(await res.arrayBuffer()).toString("base64"));
+}
+async function stt(b64, mime) {
+  const buf = Buffer.from(String(b64 || ""), "base64");
+  if (buf.length < 1200) return "";
+  const go = type => fetch("https://api.deepgram.com/v1/listen?model=nova-3&language=en&smart_format=true&punctuate=true", {
+    method: "POST", headers: { Authorization: `Token ${DG()}`, "Content-Type": type }, body: buf });
+  let res = await go(clip(mime, 60) || "audio/webm");
+  if (res.status === 400) res = await go("audio/*");
+  if (!res.ok) throw new Error(`STT ${res.status}`);
+  const out = await res.json();
+  return clip((((out.results || {}).channels || [])[0] || {}).alternatives?.[0]?.transcript, 1200);
 }
 
 const cleanHistory = h => (Array.isArray(h) ? h : []).slice(-2 * MAX_TURNS - 2)
@@ -140,7 +166,7 @@ const asTranscript = h => h.map(m => `${m.who === "you" ? "You" : "Jess"}: ${m.t
 
 exports.handler = async event => {
   if (event.httpMethod !== "POST") return json(405, { ok: false });
-  if ((event.body || "").length > 30000) return json(413, { ok: false });
+  if ((event.body || "").length > 6000000) return json(413, { ok: false });
   let b; try { b = JSON.parse(event.body || "{}"); } catch { return json(400, { ok: false }); }
   const origin = `${event.headers["x-forwarded-proto"] || "https"}://${event.headers.host}`;
   try {
@@ -173,15 +199,38 @@ exports.handler = async event => {
     }
 
     if (b.action === "note") {
-      if (!NOTE_CTX[day] || day > open) return json(400, { ok: false });
-      const text = clip(b.text, 600); if (text.length < 2) return json(400, { ok: false });
-      const note = await claude(NOTE_SYS, [{ role: "user", content: `${NOTE_CTX[day]}\n\nThe trainee's response: "${text}"` }], FAST, 300);
+      const item = String(b.item || ""), ctx = NOTE_CTX[item];
+      if (!ctx || Number(item[0]) > open) return json(400, { ok: false });
+      const text = clip(b.text, 800); if (text.length < 2) return json(400, { ok: false });
+      const note = await claude(NOTE_SYS, [{ role: "user", content: `${ctx}${b.spoken ? "\n" + NOTE_SPOKEN : ""}\n\nThe trainee's response: "${text}"` }], FAST, 300);
       return json(200, { ok: true, note: note || "Thanks for giving it a real try. Notice how your response would land for the client, then keep going." });
     }
 
     if (b.action === "audio") {
+      if (open < 3 || !CLIPS[b.clip]) return json(400, { ok: false });
+      return json(200, { ok: true, audio: await clipAudio(b.clip) });
+    }
+
+    if (b.action === "transcribe") {
       if (open < 3) return json(400, { ok: false });
-      return json(200, { ok: true, audio: await carmenAudio() });
+      return json(200, { ok: true, text: await stt(b.audio, b.mime) });
+    }
+
+    if (b.action === "responses") {
+      return json(200, { ok: true, first: f["First name"] || "", days: { 1: f["Day 1"] || "", 2: f["Day 2"] || "", 3: f["Day 3"] || "", 4: f["Day 4"] || "", 5: f["Day 5 chat"] || "" }, feedback: f["Day 5 feedback"] || "" });
+    }
+
+    if (b.action === "sendcopy") {
+      const key = process.env.RESEND_API_KEY; if (!key) return json(500, { ok: false, message: "Email isn't set up yet. Use Download instead." });
+      const parts = [["Day 1 · Write it", f["Day 1"]], ["Day 2 · Read the moment", f["Day 2"]], ["Day 3 · Listen", f["Day 3"]], ["Day 4 · Tough moments", f["Day 4"]], ["Day 5 · Live chat with Jess", f["Day 5 chat"]], ["Day 5 · Your feedback", f["Day 5 feedback"]]].filter(x => x[1]);
+      const h = v => String(v).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+      const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: process.env.FORM_NOTIFICATION_FROM || "The Confident Clinician <notifications@theconfidentclinician.me>", to: [F.cleanEmail(f.Email)], reply_to: "admin@theconfidentclinician.me",
+          subject: "Your 5-Day Practice Challenge responses",
+          text: `Hi ${f["First name"] || "there"},\n\nHere's everything you wrote during the 5-Day Practice Challenge.\n\n` + parts.map(([t, v]) => `${t}\n${v}`).join("\n\n") + "\n\nTiffany",
+          html: `<div style="font-family:Arial,sans-serif;max-width:600px;color:#2A3C2F"><p>Hi ${h(f["First name"] || "there")},</p><p>Here's everything you wrote during the 5-Day Practice Challenge.</p>` + parts.map(([t, v]) => `<h3 style="color:#98452F;margin:24px 0 6px">${h(t)}</h3><p style="white-space:pre-line;margin:0">${h(v)}</p>`).join("") + `<p style="margin-top:24px">Tiffany</p></div>` }) });
+      if (!r.ok) throw new Error(`Resend ${r.status}`);
+      return json(200, { ok: true });
     }
 
     if (b.action === "chat") {
