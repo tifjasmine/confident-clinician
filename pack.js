@@ -197,6 +197,8 @@
       if (it.type !== "chat") saveItem(it.id, text);
       if (i < P.items.length - 1) await new Promise(r => { const nb = nid("n"); reveal(panel, btn(nb, "Next client →")); $("#" + nb).onclick = e => { e.target.remove(); r(); }; });
     }
+    await new Promise(r => { const box = document.createElement("div"); box.className = "rev"; main.appendChild(box); setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      confCheck(box, "post", n => { const pre = +S.saved.pre || 0, d = n - pre; box.innerHTML = `<div class="conf done1"><p class="lab">Your confidence</p><div class="prepost"><div><span>Before</span><b>${pre || "–"}</b></div><i>→</i><div><span>After</span><b>${n}</b></div></div><p>${!pre ? "Nice work finishing the pack." : d > 0 ? `That’s <b>+${d}</b>. Practice works.` : d === 0 ? "Same as when you started, and that’s okay. Confidence grows with reps." : "Sometimes practice shows us what we want to work on. That’s useful too."}</p></div>`; r(); }); });
     const dec = Date.now() < OFFER_ENDS;
     reveal(main, `<div class="done"><p class="big">Pack complete ✓</p><p>Five first sessions, five different ways in. Save your answers, then grab your toolkit for your next real one.</p>${btn("ans2", "See & save my answers →")} ${btn("kit2", "Open your toolkit", "ghost")}</div>
       <div class="choice c-lab labcard" style="margin-top:22px">${dec ? `<span class="badge">December only</span>` : ""}<p class="lab">Want more practice like this?</p><h3>The Clinical Confidence Lab</h3>
@@ -205,21 +207,32 @@
       <a class="btn" href="/clinical-confidence-lab">See the Lab</a></div>`);
     $("#kit2").onclick = toolkit; $("#ans2").onclick = answers;
   }
+  function confCheck(host, which, onDone) {
+    const id = nid("cc");
+    host.insertAdjacentHTML("beforeend", `<div class="conf" id="${id}"><p class="lab">${which === "pre" ? "Before you start" : "Now that you’re done"}</p><h3>${which === "pre" ? "How confident do you feel in first sessions right now?" : "How confident do you feel in first sessions now?"}</h3>
+      <div class="scale">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-n="${i + 1}">${i + 1}</button>`).join("")}</div><p class="scl"><span>Not at all</span><span>Very</span></p></div>`);
+    document.querySelectorAll(`#${id} .scale button`).forEach(b => b.onclick = () => {
+      document.querySelectorAll(`#${id} .scale button`).forEach(x => x.classList.toggle("on", x === b));
+      saveItem(which, b.dataset.n); setTimeout(() => onDone && onDone(+b.dataset.n), 250);
+    });
+  }
   function lesson() {
     tabs("lesson"); window.scrollTo({ top: 0 });
     const L = S.pack.lesson;
-    $("#day").innerHTML = `<p class="kick">Mini lesson · from Tiffany</p><h2>${L.title}</h2><p class="lead big1">${L.lead}</p>
+    $("#day").innerHTML = `<div id="pre"></div><p class="kick">Mini lesson · from Tiffany</p><h2>${L.title}</h2><p class="lead big1">${L.lead}</p>
       <div class="jobs">${L.jobs.map((j, i) => `<div class="job"><p class="jn">Job ${i + 1}</p><h3>${j.h}</h3><p>${j.p}</p><p class="lab" style="margin-top:12px">Try this</p><ul>${j.try.map(t => `<li>${t}</li>`).join("")}</ul></div>`).join("")}</div>
       <div class="traps"><p class="lab" style="color:var(--peach)">Watch for these</p><h3>Five common first-session traps</h3>${L.traps.map((t, i) => `<div class="trap"><b>${i + 1}</b><div><p class="th">${t.h}</p><p>${t.p}</p></div></div>`).join("")}</div>
       <div class="enough"><p class="lab">What “good enough” looks like</p><p>${L.enough}</p></div>
       <div class="call"><p class="lab">Before you practice</p><p>${L.before}</p></div>
       ${btn("go", "Start practicing →")}`;
     $("#go").onclick = practice;
+    if (!S.saved.pre) confCheck($("#pre"), "pre", n => { $("#pre").innerHTML = `<div class="conf done1"><p class="lab">Got it</p><p>You’re at a <b>${n} out of 10</b>. We’ll check again at the end.</p></div>`; });
   }
   function toolkit() {
     tabs("toolkit"); window.scrollTo({ top: 0 });
     const P = S.pack;
     $("#day").innerHTML = `<div class="kithead"><p class="kick">Your intervention toolkit</p><h2>${P.title} <em>toolkit</em></h2><p class="lead">Ready-to-use language for your next real first session. Read them out loud a few times, then make them sound like you.</p></div>
+      ${P.downloads ? `<div class="dls">${P.downloads.map(d => `<a class="dl" href="${d.url}" target="_blank" rel="noopener"><span class="dli">↓</span><span><b>${d.h}</b><small>${d.d}</small></span></a>`).join("")}</div>` : ""}
       <div class="kitlist">${P.toolkit.map((k, i) => `<div class="tool"><div class="toolh"><span class="tn">${String(i + 1).padStart(2, "0")}</span><h3>${k.h}</h3></div>
         ${k.when ? `<p class="when"><b>Use it:</b> ${k.when}</p>` : ""}
         ${k.say ? `<p class="lab">Try saying</p><div class="say2">${k.say.replace(/^“|”$/g, "")}</div>` : ""}
@@ -234,6 +247,7 @@
     const P = S.pack, done = P.items.filter(i => S.saved[i.id]);
     const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
     $("#day").innerHTML = `<div class="anshead"><p class="kick">My answers · ${esc(P.title)}</p><h2>${esc(S.first ? S.first + "’s" : "My")} practice</h2><p class="small">${today} · The Confident Clinician Practice Pack</p></div>
+      ${S.saved.pre || S.saved.post ? `<div class="ans"><p class="lab">Confidence in first sessions</p><p class="rtext"><b>Before:</b> ${esc(S.saved.pre || "–")} / 10   <b>After:</b> ${esc(S.saved.post || "–")} / 10</p></div>` : ""}
       ${done.length ? `<div class="rbtns noprint">${btn("pdf", "Save as PDF")}</div>` : `<div class="hint">Your answers will show up here as you practice. ${btn("gp", "Start practicing", "ghost")}</div>`}
       ${P.items.map((it, i) => S.saved[it.id] ? `<div class="ans"><p class="lab">${i + 1} · ${it.kind} · ${it.name}, ${it.age}</p><p class="rtext">${esc(S.saved[it.id]).split("\n").map(l => l.replace(/^([A-Z][^:]{1,40}):/, "<b>$1:</b>")).join("\n")}</p>${it.type === "chat" && S.saved.feedback ? fb(S.saved.feedback) : ""}</div>` : "").join("")}
       <p class="disc">Fictional clients. Professional education, not supervision, therapy, or crisis support.</p>`;

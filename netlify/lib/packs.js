@@ -23,6 +23,10 @@ const PRODUCTS = {
 const FIRST_SESSIONS = {
   title: "First Sessions",
   intro: "The first session sets the tone for everything after it. Start with the mini lesson, practice with five clients, then keep the intervention toolkit for your next real first session.",
+  downloads: [
+    { h: "First Session Cheat Sheet", d: "One printable page: the three jobs, a 50-minute map, opening and closing lines.", url: "/downloads/first-session-cheat-sheet-7285fa40.pdf" },
+    { h: "First Session Intake Template", d: "A thorough, client-friendly intake you can customize, plus how to use it without interview mode.", url: "/downloads/first-session-intake-template-7285fa40.pdf" },
+  ],
   lesson: {
     title: "The first session, <em>simplified</em>",
     lead: "A first session isn’t an intake form with feelings. It’s the first time this person decides whether it’s safe to come back. That takes pressure off you: you don’t have to fix anything today. You have three jobs.",

@@ -125,7 +125,7 @@ exports.handler = async event => {
     }
     if (b.action === "save") {
       let saved = {}; try { saved = JSON.parse(row.fields.Responses || "{}"); } catch {}
-      const item = clip(b.item, 20); if (!pack.items.some(i => i.id === item) && item !== "feedback") return json(400, { ok: false });
+      const item = clip(b.item, 20); if (!pack.items.some(i => i.id === item) && !["feedback", "pre", "post"].includes(item)) return json(400, { ok: false });
       saved[item] = clip(b.text, 6000);
       await at(TABLE, "PATCH", { records: [{ id: row.id, fields: { Responses: JSON.stringify(saved) } }] });
       return json(200, { ok: true });
