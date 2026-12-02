@@ -360,17 +360,17 @@
       <p>You wrote, judged, listened, spoke out loud, held tough moments, and talked it through live. That’s what confidence is made of: practice.</p></div>
       <div class="next"><p class="kick">Ready for more?</p><h2>Choose your <em>next step</em></h2>
       <div class="choices">
-        <div class="choice c-live"><p class="lab">Option 1 · Practice live with me</p><h3>A live session with Tiffany</h3>
-          <p>We meet on Zoom. I play the client, you practice in real time, and then I give you honest, specific feedback you can use in your next session.</p>
+        <div class="choice c-live"><p class="lab">Option 1 · Practice with me</p><h3>A live practice session with me</h3>
+          <p>On Zoom, I become the client, built around the moments you want to practice. You respond in real time, and then I give you honest, specific feedback you can bring straight into your next session.</p>
           ${LIVE_URL ? `<a class="btn light" id="live" href="${LIVE_URL}" target="_blank" rel="noopener">Book my session</a>` : `<button type="button" class="btn light" id="live">I’m interested</button>
           <div class="liveform hide" id="lf"><label>What would you like to practice with me?</label><textarea id="lw" rows="3" placeholder="e.g. clients who shut down, first sessions, when someone cries…"></textarea>
           <label>Best days or times for you <span>(optional)</span></label><input id="lt" placeholder="e.g. weekday evenings, Saturday mornings">
           <button type="button" class="btn light" id="ls">Send my request</button></div>`}
         </div>
-        <div class="choice c-lab">${dec ? `<span class="badge">December only</span>` : ""}<p class="lab">Option 2 · Keep practicing on your own time</p><h3>Join the Clinical Confidence Lab</h3>
+        <div class="choice c-lab">${dec ? `<span class="badge">December only</span>` : ""}<p class="lab">Option 2 · Go deeper</p><h3>The Clinical Confidence Lab</h3><p>Everything you did this week, with more depth, more clients, and me teaching you <i>why</i> it works.</p>
           ${dec ? `<p class="price"><b>$37</b> for Week 1</p>` : ""}
-          <ul class="perks"><li>Short lessons from me on what’s really happening in hard moments</li><li>More clients, voice sessions, and live practice like Day 5</li><li>A confidence profile you keep and build on</li></ul>
-          ${dec ? `<button type="button" class="btn" id="buy">Start Week 1 for $37</button><p class="fine">Start today. Weeks 2–4 open January 1 ($167).</p>` : `<button type="button" class="btn" id="wl">Join the waitlist</button><p class="fine">Be the first to hear when the Lab opens again.</p>`}
+          <ul class="perks"><li>Short lessons from me on what’s really happening in the room, and in you</li><li>New clients to practice with, including voice sessions where you talk it through out loud</li><li>Notes on your own words, not generic tips</li><li>A confidence profile that grows with you, so you can see how far you’ve come</li></ul>
+          ${dec ? `<button type="button" class="btn" id="buy">Start Week 1 for $37</button><p class="fine">Start today, at your own pace. Weeks 2–4 open January 1 ($167).</p>` : `<button type="button" class="btn" id="wl">Join the waitlist</button><p class="fine">You’ll be the first to know when the Lab opens again.</p>`}
         </div>
       </div></div>
       <div class="resp" id="resp"><p class="lab">Your responses</p><h3>Everything you practiced</h3><p class="small">Loading…</p></div>
