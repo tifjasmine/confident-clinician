@@ -130,6 +130,19 @@ exports.handler = async event => {
       await at(TABLE, "PATCH", { records: [{ id: row.id, fields: { Responses: JSON.stringify(saved) } }] });
       return json(200, { ok: true });
     }
+    if (b.action === "survey") {
+      const f = b.survey || {}; const r = Math.max(0, Math.min(5, parseInt(f.rating, 10) || 0));
+      const lines = [["Helpful (1–5)", r || "-"], ["Prepared for next session (1–10)", clip(f.prepared, 4)], ["Most helpful", clip((f.most || []).join(", "), 300)], ["Hardest to practice", clip(f.hardest, 200)], ["Make it better", clip(f.better, 1500)], ["Next pack", clip(f.next, 200)], ["Recommend", clip(f.recommend, 20)], ["In their words", clip(f.words, 1500)]].filter(x => x[1] !== "");
+      let saved = {}; try { saved = JSON.parse(row.fields.Responses || "{}"); } catch {}
+      if (f.prepared) saved.post = clip(f.prepared, 4);
+      await at(TABLE, "PATCH", { records: [{ id: row.id, fields: { Feedback: lines.map(([k, v]) => `${k}: ${v}`).join("\n"), Rating: r || null, "OK to share feedback": !!f.share, Responses: JSON.stringify(saved) } }], typecast: true });
+      return json(200, { ok: true });
+    }
+    if (b.action === "live") {
+      const note = [clip(b.want, 1200) && `Wants to practice: ${clip(b.want, 1200)}`, clip(b.times, 300) && `Best times: ${clip(b.times, 300)}`].filter(Boolean).join("\n") || "(no details)";
+      await at(TABLE, "PATCH", { records: [{ id: row.id, fields: { "Wants live session": true, "Live session note": note } }] });
+      return json(200, { ok: true });
+    }
     if (b.action === "note") {
       const ctx = srv.ctx[clip(b.item, 20)]; if (!ctx) return json(400, { ok: false });
       const text = clip(b.text, 800); if (text.length < 2) return json(400, { ok: false });

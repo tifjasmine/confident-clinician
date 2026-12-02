@@ -38,8 +38,8 @@
     .blk{margin-top:14px;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:18px 20px}.blk h3{font-size:24px;margin:4px 0 6px}
     .blk ul{list-style:none;display:grid;gap:6px;margin-top:6px}.blk li{position:relative;padding-left:20px}.blk li:before{content:"";position:absolute;left:3px;top:.65em;width:7px;height:7px;border-radius:50%;background:var(--terra)}
     .labcard .price{margin-top:8px}
-    #tabs{flex-wrap:wrap}.tb{flex:1 1 calc(50% - 8px);padding:9px 6px;font-size:13px}
-    @media(min-width:560px){.tb{flex:1}}
+    #tabs{flex-wrap:wrap}.tb{flex:1 1 calc(33.3% - 8px);padding:9px 4px;font-size:13px}
+    @media(min-width:640px){.tb{flex:1}}
     .big1{font-size:18px;color:var(--forest)}
     .jobs{display:grid;gap:14px;margin-top:18px}
     .job{background:var(--white);border:1px solid var(--line);border-radius:24px;padding:20px}
@@ -70,6 +70,14 @@
     .road{margin-top:22px;background:var(--white);border:1px solid var(--line);border-radius:24px;padding:20px}.road h3{font-size:26px;margin:6px 0 10px}
     .rm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rm div{background:var(--forest);color:var(--cream);border-radius:16px;padding:12px}.rm b{display:block;font:600 24px/1 "Cormorant Garamond",serif;color:var(--peach)}.rm span{display:block;font-weight:600;font-size:14px;margin-top:4px}.rm small{display:block;font-size:13px;opacity:.85;margin-top:2px}
     @media(min-width:560px){.rm{grid-template-columns:repeat(4,1fr)}}
+    .wrapsteps{margin:10px 0 4px 20px;display:grid;gap:6px}
+    .sv{margin-top:18px;background:var(--white);border:1px solid var(--line);border-radius:24px;padding:20px}
+    .q1{font-weight:600;margin-top:18px}.q1:first-child{margin-top:0}.q1 span{font-weight:400;color:var(--olive);font-size:14px}
+    .stars{display:flex;gap:6px;margin-top:8px}.stars button{background:none;border:0;font-size:34px;color:var(--line);cursor:pointer;padding:0 2px}.stars button.on{color:var(--terra)}
+    .inp{width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:400 16px Jost,sans-serif}
+    .share{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:15px}.share input{margin-top:5px;width:18px;height:18px;accent-color:var(--terra)}
+    .more{display:grid;gap:10px;margin-top:18px}.more a{display:block;background:var(--white);border:1px solid var(--line);border-radius:18px;padding:14px 16px;text-decoration:none;color:var(--forest)}.more b{display:block;font:600 21px "Cormorant Garamond",serif}.more span{font-size:14px;color:var(--ink)}
+    .labcard .price{margin-top:8px}
     .conf{background:var(--forest);color:var(--cream);border-radius:24px;padding:20px;margin:6px 0 22px}.conf .lab{color:var(--peach)}.conf h3{font-size:24px;margin:6px 0 12px}
     .scale{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}.scale button{aspect-ratio:1;border:1.5px solid rgba(246,242,235,.35);background:transparent;color:var(--cream);border-radius:10px;font:600 15px Jost,sans-serif;cursor:pointer;padding:0}
     .scale button.on,.scale button:hover{background:var(--terra);border-color:var(--terra)}
@@ -95,6 +103,6 @@
   </div></header>
   <div class="wrap" id="app"><main id="day"><p class="small">Loading your pack…</p></main></div>
   <footer><div class="wrap"><p>Fictional clients. Professional education, not supervision, therapy, or crisis support.</p><p style="margin-top:8px"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a></p></div></footer>
-  <script src="/pack.js?v=6"></script>
+  <script src="/pack.js?v=7"></script>
 </body>
 </html>

@@ -174,8 +174,8 @@
 
   /* ---------- screens ---------- */
   function tabs(cur) {
-    $("#tabs").innerHTML = [["lesson", "Lesson"], ["practice", "Practice"], ["toolkit", "Toolkit"], ["answers", "My answers"]].map(([k, l]) => `<button type="button" class="tb ${cur === k ? "on" : ""}" data-v="${k}">${l}</button>`).join("");
-    document.querySelectorAll(".tb").forEach(b => b.onclick = () => ({ lesson, practice, toolkit, answers })[b.dataset.v]());
+    $("#tabs").innerHTML = [["lesson", "Lesson"], ["practice", "Practice"], ["toolkit", "Toolkit"], ["answers", "My answers"], ["checkin", "Check-in"], ["next", "Next steps"]].map(([k, l]) => `<button type="button" class="tb ${cur === k ? "on" : ""}" data-v="${k}">${l}</button>`).join("");
+    document.querySelectorAll(".tb").forEach(b => b.onclick = () => ({ lesson, practice, toolkit, answers, checkin, next })[b.dataset.v]());
   }
   async function practice() {
     tabs("practice"); window.scrollTo({ top: 0 });
@@ -197,14 +197,9 @@
       if (it.type !== "chat") saveItem(it.id, text);
       if (i < P.items.length - 1) await new Promise(r => { const nb = nid("n"); reveal(panel, btn(nb, "Next client →")); $("#" + nb).onclick = e => { e.target.remove(); r(); }; });
     }
-    await new Promise(r => { const box = document.createElement("div"); box.className = "rev"; main.appendChild(box); setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-      confCheck(box, "post", n => { const pre = +S.saved.pre || 0, d = n - pre; box.innerHTML = `<div class="conf done1"><p class="lab">Before → ready for your next session</p><div class="prepost"><div><span>Before</span><b>${pre || "–"}</b></div><i>→</i><div><span>Now</span><b>${n}</b></div></div><p>${!pre ? "Nice work finishing the pack." : d > 0 ? `That’s <b>+${d}</b>. Practice works.` : d === 0 ? "Same as when you started, and that’s okay. Confidence grows with reps." : "Sometimes practice shows us what we want to work on. That’s useful too."}</p></div>`; r(); }); });
-    const dec = Date.now() < OFFER_ENDS;
-    reveal(main, `<div class="done"><p class="big">Pack complete ✓</p><p>Five first sessions, five different ways in. Save your answers, then grab your toolkit for your next real one.</p>${btn("ans2", "See & save my answers →")} ${btn("kit2", "Open your toolkit", "ghost")}</div>
-      <div class="choice c-lab labcard" style="margin-top:22px">${dec ? `<span class="badge">December only</span>` : ""}<p class="lab">Want more practice like this?</p><h3>The Clinical Confidence Lab</h3>
-      ${dec ? `<p class="price"><b>$37</b> for Week 1</p>` : ""}
-      <ul class="perks"><li>Mini lessons from me on the skills, mindset, and moments that build real clinical confidence</li><li>A variety of ways to practice: writing, listening, choosing your next move, and live voice sessions</li><li>Real, personalized feedback on your responses</li><li>Your own confidence profile, so you can watch your growth week by week</li></ul>
-      <a class="btn" href="/clinical-confidence-lab">See the Lab</a></div>`);
+    reveal(main, `<div class="done"><p class="big">Practice complete ✓</p><p>Nice work. Here’s how to wrap up:</p>
+      <ol class="wrapsteps"><li><b>Review your toolkit</b> and download your guide, cheat sheet, and intake.</li><li><b>Save your answers</b> as a PDF.</li><li><b>Do your final check-in</b> (2 minutes).</li></ol>
+      ${btn("kit2", "Open your toolkit →")} ${btn("ans2", "My answers", "ghost")}</div>`);
     $("#kit2").onclick = toolkit; $("#ans2").onclick = answers;
   }
   function confCheck(host, which, onDone) {
@@ -240,7 +235,9 @@
         ${k.list ? `<p class="lab">Try saying</p><ul class="tl">${k.list.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
         ${k.fill ? `<p class="lab">Fill it in together</p><div class="fill">${k.fill.map(x => `<p>${x.replace(/_{3,}/g, '<span class="blank"></span>')}</p>`).join("")}</div>` : ""}
         ${k.note ? `<p class="tip">💡 ${k.note}</p>` : ""}</div>`).join("")}</div>
-      ${btn("pr", "Print or save as PDF", "ghost")}`;
+      ${btn("pr", "Print or save as PDF", "ghost")}
+      <div class="done" style="margin-top:22px"><p class="big">Done reviewing?</p><p>Take two minutes for your final check-in. It helps me make these packs better.</p>${btn("ci", "Final check-in →")}</div>`;
+    $("#ci").onclick = checkin;
     $("#pr").onclick = () => { document.body.dataset.print = "kit"; window.print(); };
   }
   function answers() {
@@ -254,6 +251,68 @@
       <p class="disc">Fictional clients. Professional education, not supervision, therapy, or crisis support.</p>`;
     const pdf = $("#pdf"); if (pdf) pdf.onclick = () => { document.body.dataset.print = "answers"; window.print(); };
     const gp = $("#gp"); if (gp) gp.onclick = practice;
+  }
+
+  function checkin() {
+    tabs("checkin"); window.scrollTo({ top: 0 });
+    const P = S.pack, pre = +S.saved.pre || 0;
+    if (S.saved.surveyDone) {
+      $("#day").innerHTML = `<div class="done"><p class="big">Thank you ✓</p><p>Your check-in is saved. I read every one.</p>${btn("nx", "See your next steps →")}</div>`; $("#nx").onclick = next; return;
+    }
+    const most = ["Mini lesson", "Practice clients", "Feedback on my responses", "Toolkit", "First Session Guide", "Cheat sheet", "Intake template"];
+    $("#day").innerHTML = `<p class="kick">Final check-in</p><h2>How did it <em>go</em>?</h2><p class="lead">Two minutes. Your answers help me make every pack better.</p>
+      <div class="conf"><p class="lab">Ready for the real thing?</p><h3>How prepared do you feel to walk into your next first session?</h3>
+        <div class="scale" id="prep">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-n="${i + 1}">${i + 1}</button>`).join("")}</div><p class="scl"><span>Not at all</span><span>Ready</span></p><div id="pp"></div></div>
+      <div class="sv"><p class="q1">How helpful was this pack?</p><div class="stars" id="stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-label="${n} stars">★</button>`).join("")}</div>
+        <p class="q1">What was most helpful? <span>(tap any)</span></p>${chips("most", most)}
+        <p class="q1">Which client was hardest to practice with?</p>${chips("hard", P.items.map(i => `${i.name} · ${i.kind}`))}
+        <p class="q1">What would make this pack better?</p><textarea id="better" rows="3" placeholder="Anything at all…"></textarea>
+        <p class="q1">What should the next pack be about?</p>${chips("nextp", ["The Quiet Client", "Pushback & Ruptures", "Big Emotions", "Something else"])}<input id="nextother" class="hide inp" placeholder="What topic?">
+        <p class="q1">Would you recommend it to a colleague?</p>${chips("rec", ["Yes", "Maybe", "No"])}
+        <p class="q1">In a sentence or two, what did you get out of it? <span>(optional)</span></p><textarea id="words" rows="3"></textarea>
+        <label class="share"><input type="checkbox" id="share"> You can share my feedback with my first name.</label>
+        ${btn("send", "Send my check-in")}<p class="small" id="sm"></p></div>`;
+    let prepared = "";
+    document.querySelectorAll("#prep button").forEach(b => b.onclick = () => {
+      document.querySelectorAll("#prep button").forEach(x => x.classList.toggle("on", x === b)); prepared = b.dataset.n;
+      $("#pp").innerHTML = pre ? `<div class="prepost"><div><span>Before</span><b>${pre}</b></div><i>→</i><div><span>Now</span><b>${prepared}</b></div></div><p>${+prepared > pre ? `That’s <b>+${prepared - pre}</b>. Practice works.` : "Every rep counts. Confidence grows with practice."}</p>` : "";
+    });
+    let rating = 0;
+    document.querySelectorAll("#stars button").forEach(b => b.onclick = () => { rating = +b.dataset.n; document.querySelectorAll("#stars button").forEach(x => x.classList.toggle("on", +x.dataset.n <= rating)); });
+    const single = name => document.querySelectorAll(`[data-chips="${name}"] .chip`).forEach(c => c.addEventListener("click", () => document.querySelectorAll(`[data-chips="${name}"] .chip`).forEach(x => x !== c && x.classList.remove("on"))));
+    ["hard", "nextp", "rec"].forEach(single);
+    document.querySelectorAll('[data-chips="nextp"] .chip').forEach(c => c.addEventListener("click", () => setTimeout(() => $("#nextother").classList.toggle("hide", !picked("nextp").includes("Something else")), 0)));
+    $("#send").onclick = async e => {
+      if (!prepared) { $("#sm").textContent = "Tap a number for the first question."; $("#prep").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      e.target.disabled = true; e.target.textContent = "Sending…";
+      const nx = picked("nextp")[0] || "";
+      const survey = { prepared, rating, most: picked("most"), hardest: picked("hard")[0] || "", better: $("#better").value.trim(), next: nx === "Something else" ? `Other: ${$("#nextother").value.trim()}` : nx, recommend: picked("rec")[0] || "", words: $("#words").value.trim(), share: $("#share").checked };
+      try { await call("survey", { survey }); S.saved.post = prepared; S.saved.surveyDone = 1; try { localStorage.setItem("tcc-pack-survey-" + T, "1"); } catch {} $("#day").innerHTML = `<div class="done"><p class="big">Thank you ✓</p><p>Your check-in is saved. I read every one.</p>${btn("nx", "See your next steps →")}</div>`; $("#nx").onclick = next; window.scrollTo({ top: 0 }); }
+      catch (err) { e.target.disabled = false; e.target.textContent = "Send my check-in"; $("#sm").textContent = err.message; }
+    };
+  }
+  function next() {
+    tabs("next"); window.scrollTo({ top: 0 });
+    const dec = Date.now() < OFFER_ENDS;
+    $("#day").innerHTML = `<p class="kick">Next steps</p><h2>Keep <em>learning</em></h2><p class="lead">Confidence comes from practice. Here’s where to go from here.</p>
+      <div class="choice c-lab labcard">${dec ? `<span class="badge">December only</span>` : ""}<p class="lab">Go deeper</p><h3>The Clinical Confidence Lab</h3>
+        ${dec ? `<p class="price"><b>$37</b> for Week 1</p>` : ""}
+        <ul class="perks"><li>Mini lessons from me on the skills, mindset, and moments that build real clinical confidence</li><li>A variety of ways to practice: writing, listening, choosing your next move, and live voice sessions</li><li>Real, personalized feedback on your responses</li><li>Your own confidence profile, so you can watch your growth week by week</li></ul>
+        <a class="btn" href="/clinical-confidence-lab">${dec ? "See the Lab" : "Join the waitlist"}</a></div>
+      <div class="choice c-live" style="margin-top:16px"><p class="lab">Practice with me</p><h3>A live practice session with Tiffany</h3>
+        <p>On Zoom, I become the client, built around the moments you want to practice. You respond in real time, and then I give you honest, specific feedback.</p>
+        <button type="button" class="btn light" id="live">I’m interested</button>
+        <div class="liveform hide" id="lf"><label>What would you like to practice with me?</label><textarea id="lw" rows="3" placeholder="e.g. first sessions, clients who shut down, when someone cries…"></textarea>
+        <label>Best days or times for you <span>(optional)</span></label><input id="lt" placeholder="e.g. weekday evenings">
+        <button type="button" class="btn light" id="ls">Send my request</button></div></div>
+      <div class="more"><a href="/practice-packs"><b>More Practice Packs</b><span>The Quiet Client, Pushback & Ruptures, and Big Emotions are coming soon.</span></a>
+        <a href="/practice-challenge"><b>Free 5-Day Practice Challenge</b><span>One new practice in your inbox each morning, with new clients.</span></a>
+        <a href="/stuck-spot-quiz"><b>What’s your stuck spot?</b><span>A free 2-minute quiz on where your confidence gets stuck.</span></a>
+        <a href="/supervisor-toolkit"><b>For your supervisor</b><span>The Supervisor’s Practice Toolkit brings practice into supervision.</span></a></div>`;
+    $("#live").onclick = e => { e.target.classList.add("hide"); $("#lf").classList.remove("hide"); $("#lw").focus(); };
+    $("#ls").onclick = async e => { e.target.disabled = true; e.target.textContent = "Sending…";
+      try { await call("live", { want: $("#lw").value.trim(), times: $("#lt").value.trim() }); $("#lf").innerHTML = `<p class="sent">Got it! ✓ I’ll email you within a couple of business days with times and details.</p>`; }
+      catch (err) { e.target.disabled = false; e.target.textContent = "Send my request"; alert(err.message); } };
   }
 
   async function boot() {
@@ -270,6 +329,7 @@
     try { const s = await call("state"); Object.assign(S, { pack: s.pack, saved: s.saved || {}, first: s.first }); }
     catch (e) { app.innerHTML = `<main id="day"><div class="locked"><p class="big">That link didn’t work</p><p>${esc(e.message)}</p></div></main>`; return; }
     $("#hi").textContent = S.first ? `Hi, ${S.first}` : "";
+    try { if (localStorage.getItem("tcc-pack-survey-" + T)) S.saved.surveyDone = 1; } catch {}
     const any = S.pack.items.some(i => S.saved[i.id]);
     any ? practice() : lesson();
   }
