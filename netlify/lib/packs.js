@@ -24,8 +24,9 @@ const FIRST_SESSIONS = {
   title: "First Sessions",
   intro: "The first session sets the tone for everything after it. Start with the mini lesson, practice with five clients, then keep the intervention toolkit for your next real first session.",
   downloads: [
+    { h: "The First Session Guide", d: "11 pages: a session roadmap, question bank, curveballs, confidentiality & HIPAA in plain language, and an annotated sample progress note.", url: "/downloads/first-session-guide-7285fa40.pdf" },
     { h: "First Session Cheat Sheet", d: "One printable page: the three jobs, a 50-minute map, opening and closing lines.", url: "/downloads/first-session-cheat-sheet-7285fa40.pdf" },
-    { h: "First Session Intake Template", d: "A thorough, client-friendly intake you can customize, plus how to use it without interview mode.", url: "/downloads/first-session-intake-template-7285fa40.pdf" },
+    { h: "New Client Intake Template", d: "A thorough, client-friendly intake you can customize for your practice.", url: "/downloads/new-client-intake-template-7285fa40.pdf" },
   ],
   lesson: {
     title: "The first session, <em>simplified</em>",
@@ -41,6 +42,12 @@ const FIRST_SESSIONS = {
       { h: "Promising outcomes", p: "“I can definitely help you.” Warm, but it’s a promise you can’t keep yet." },
       { h: "Fixing too fast", p: "Advice in the first 20 minutes, before you understand the problem or the person." },
       { h: "Running out of time", p: "Skipping the ending. Save five minutes to reflect back what you heard and say what happens next." },
+    ],
+    roadmap: [
+      { t: "0–5", h: "Welcome & frame", p: "Warm hello, how today will go, confidentiality, time." },
+      { t: "5–30", h: "Their story", p: "Why now, what’s hard, what they’ve tried, a little context, safety." },
+      { t: "30–42", h: "Collaborate", p: "What they hope will change, strengths, how you’ll work together." },
+      { t: "42–50", h: "Close", p: "Reflect back, next steps, “What was it like to talk today?”" },
     ],
     enough: "Good enough looks like this: they leave feeling heard, knowing what happens next, and with one small reason to come back.",
     before: "As you practice, notice your first instinct with each client. Then ask yourself: which of the three jobs does it serve?",
@@ -74,6 +81,10 @@ const FIRST_SESSIONS = {
     { h: "“Why now?” questions", when: "After they’ve settled in. Pick one or two, not all four.", list: ["What made you reach out now, rather than six months ago?", "If therapy really helped, what would be different in your day-to-day?", "What have you already tried? What helped, even a little?", "Is there anything you want me to know that’s hard to say out loud?"] },
     { h: "A collaborative goal snapshot", when: "The last third of the session, once you understand what brought them in.", fill: ["By ____, I’d like to notice ____.", "One small sign that things are moving would be ____."], note: "Keep it in their words. Revisit it in session four or five." },
     { h: "When they ask “How long will this take?”", when: "Whenever it comes up. It usually means they’re hopeful and a little impatient.", say: "“It’s different for everyone, and I don’t want to guess before I know you better. Here’s what I can tell you: we’ll check in regularly about whether this is helping, and if it isn’t, we’ll change the plan together.”" },
+    { h: "When they ask “What’s wrong with me?”", when: "Early, when they want a label before you know them.", say: "“Nothing about you sounds ‘wrong’ to me. Something’s clearly been hard, and I want to understand it with you before we name anything.”", note: "Avoid diagnosing in the first session. If your setting requires a diagnosis, explain it as a working starting point." },
+    { h: "When they arrive late", when: "Ten or more minutes late. Warmth first, no lecture.", say: "“I’m really glad you made it. We have about 30 minutes, so let’s focus on what feels most important today.”", note: "Prioritize safety and why now. Save policies for the end or next session." },
+    { h: "When safety comes up", when: "Any sign of thoughts of self-harm or suicide, on the intake or in the room.", say: "“Thank you for telling me. I’d like to understand more. Have you had thoughts of ending your life?”", note: "Ask directly and calmly. Follow your setting’s risk assessment protocol and make a safety plan before they leave." },
+    { h: "When their last therapist didn’t help", when: "When they bring up a bad past experience.", say: "“I’m really glad you told me. What didn’t work for you? I’d like to do it differently.”", note: "This is gold. It tells you exactly what to avoid." },
     { h: "Closing the first session", when: "The last five minutes. Protect this time.", list: ["“Let me share what I heard today, and you tell me what I got right or wrong.”", "“What was it like to talk about this today?”", "“Is there anything you wish I’d asked?”", "“Here’s what I’m thinking for next time…”"] },
   ],
 };

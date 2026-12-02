@@ -221,6 +221,7 @@
     const L = S.pack.lesson;
     $("#day").innerHTML = `<div id="pre"></div><p class="kick">Mini lesson · from Tiffany</p><h2>${L.title}</h2><p class="lead big1">${L.lead}</p>
       <div class="jobs">${L.jobs.map((j, i) => `<div class="job"><p class="jn">Job ${i + 1}</p><h3>${j.h}</h3><p>${j.p}</p><p class="lab" style="margin-top:12px">Try this</p><ul>${j.try.map(t => `<li>${t}</li>`).join("")}</ul></div>`).join("")}</div>
+      ${L.roadmap ? `<div class="road"><p class="lab">Putting it together</p><h3>A simple first-session roadmap</h3><div class="rm">${L.roadmap.map(r => `<div><b>${r.t}</b><span>${r.h}</span><small>${r.p}</small></div>`).join("")}</div><p class="small">Minutes for a 50-minute session. Your First Session Guide (in the Toolkit tab) walks through each phase with options.</p></div>` : ""}
       <div class="traps"><p class="lab" style="color:var(--peach)">Watch for these</p><h3>Five common first-session traps</h3>${L.traps.map((t, i) => `<div class="trap"><b>${i + 1}</b><div><p class="th">${t.h}</p><p>${t.p}</p></div></div>`).join("")}</div>
       <div class="enough"><p class="lab">What “good enough” looks like</p><p>${L.enough}</p></div>
       <div class="call"><p class="lab">Before you practice</p><p>${L.before}</p></div>
