@@ -22,7 +22,7 @@ const FAST = process.env.LAB_VOICE_MODEL || "claude-haiku-5-5";
 const DAYS = 5;
 const DAY_FIELD = { 1: "Day 1", 2: "Day 2", 3: "Day 3", 4: "Day 4" };
 const CLIPS = {
-  carmen: { voice: "aura-2-cora-en", text: "It's been a good week. Really. My sister moved out on Sunday, so the house is quiet now. Which is nice, I guess." },
+  carmen: { voice: "aura-2-delia-en", text: "It's been a good week. Really. My sister moved out on Sunday, so the house is quiet now. Which is nice, I guess." },
   dev: { voice: "aura-2-arcas-en", text: "Yeah, no, it's whatever. They promoted Jake instead of me. Good for Jake. Seriously." },
   ruth: { voice: "aura-2-vesta-en", text: "My kids keep telling me I should get out more. Join a club or something. I tell them I'm fine. I've got the TV." },
 };
