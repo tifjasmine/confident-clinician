@@ -369,7 +369,7 @@
         </div>
         <div class="choice c-lab">${dec ? `<span class="badge">December only</span>` : ""}<p class="lab">Option 2 · Keep practicing on your own time</p><h3>Join the Clinical Confidence Lab</h3>
           ${dec ? `<p class="price"><b>$37</b> for Week 1</p>` : ""}
-          <ul class="perks"><li>Short lessons from me on what’s really happening in the room, and in you</li><li>New clients every week, including voice sessions where you talk it through out loud</li><li>Notes on your own words, not generic tips</li><li>A confidence profile that grows with you, so you can see how far you’ve come</li></ul>
+          <ul class="perks"><li>Mini lessons from me on the skills, mindset, and moments that build real clinical confidence</li><li>A variety of ways to practice: writing, listening, choosing your next move, and live voice sessions</li><li>Real, personalized feedback on your responses</li><li>Your own confidence profile, so you can watch your growth week by week</li></ul>
           ${dec ? `<button type="button" class="btn" id="buy">Start Week 1 for $37</button><p class="fine">Start today. Weeks 2–4 open January 1 ($167).</p>` : `<button type="button" class="btn" id="wl">Join the waitlist</button><p class="fine">Be the first to hear when the Lab opens again.</p>`}
         </div>
       </div></div>
