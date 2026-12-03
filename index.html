@@ -34,6 +34,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[
     {"@type":"Organization","@id":"https://theconfidentclinician.me/#organization","name":"The Confident Clinician","url":"https://theconfidentclinician.me/","logo":{"@type":"ImageObject","url":"https://theconfidentclinician.me/confident-clinician-social.png","width":1254,"height":1254},"founder":{"@id":"https://theconfidentclinician.me/about#tiffany-mcgilloway"},"description":"The Confident Clinician by Tiffany McGilloway, LPC provides clinical skills education for newer therapists building clinical clarity, session structure, clinical reasoning, and confidence in the therapy room.","email":"admin@theconfidentclinician.me","sameAs":["https://www.skool.com/the-confident-clinician-1929/about"]},
+    {"@type":"Person","@id":"https://theconfidentclinician.me/about#tiffany-mcgilloway","name":"Tiffany McGilloway, LPC","url":"https://theconfidentclinician.me/about","image":"https://theconfidentclinician.me/assets/optimized/tiffany-mcgilloway-lpc.jpg","jobTitle":"Licensed Professional Counselor, Clinical Educator, and Founder","worksFor":{"@id":"https://theconfidentclinician.me/#organization"},"knowsAbout":["clinical confidence","clinical reasoning","therapy session structure","therapist professional development","deliberate practice for therapists"],"sameAs":["https://theembodiedself.me/","https://www.skool.com/the-confident-clinician-1929/about"]},
     {"@type":"WebSite","@id":"https://theconfidentclinician.me/#website","url":"https://theconfidentclinician.me/","name":"The Confident Clinician","publisher":{"@id":"https://theconfidentclinician.me/#organization"},"inLanguage":"en-US"},
     {"@type":"WebPage","@id":"https://theconfidentclinician.me/#webpage","url":"https://theconfidentclinician.me/","name":"Clinical Clarity and Confidence for New Therapists","isPartOf":{"@id":"https://theconfidentclinician.me/#website"},"about":{"@id":"https://theconfidentclinician.me/#organization"},"inLanguage":"en-US"}
   ]}
@@ -148,6 +149,20 @@
     .cycle-step h3 { margin: 12px 0 9px; font-family: 'Cormorant Garamond', serif; font-size: 27px; font-weight: 500; }
     .cycle-step p { color: #465744; font-size: 14px; font-weight: 400; line-height: 1.65; }
 
+    /* STARTING PATHS */
+    .pathways { padding: 72px 52px; background: var(--sand); }
+    .pathways-inner { max-width: 1060px; margin: 0 auto; }
+    .pathways-heading { max-width: 720px; }
+    .pathways-heading h2 { margin: 10px 0 14px; font-family: 'Cormorant Garamond', serif; font-size: clamp(34px, 4vw, 50px); font-weight: 400; line-height: 1.08; }
+    .pathways-heading > p:last-child { color: #465744; font-size: 16px; line-height: 1.7; }
+    .pathways-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 34px; background: var(--line); border: 1px solid var(--line); }
+    .pathway-card { display: flex; min-height: 260px; flex-direction: column; padding: 30px 28px; background: var(--bg); text-decoration: none; transition: background .2s ease; }
+    .pathway-card:hover { background: #fffdf9; }
+    .pathway-kicker { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .pathway-card h3 { margin: 14px 0 10px; font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 500; line-height: 1.08; }
+    .pathway-card p { margin: 0 0 24px; color: #465744; font-size: 14px; line-height: 1.65; }
+    .pathway-link { margin-top: auto; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+
     /* QUOTE */
     .quote-section { background: #D7C9B1; padding: 64px 52px; }
     .quote-inner { max-width: 900px; margin: 0 auto; }
@@ -254,6 +269,9 @@
       .approach-copy h2 { font-size: clamp(38px, 7.5vw, 50px); }
       .cycle { padding: 56px 24px; }
       .cycle-grid { grid-template-columns: 1fr 1fr; }
+      .pathways { padding: 56px 24px; }
+      .pathways-grid { grid-template-columns: 1fr; }
+      .pathway-card { min-height: 0; }
       .offers-heading { padding: 52px 24px 24px; }
       .quote-section { padding: 60px 24px; }
       .offers { grid-template-columns: 1fr; }
@@ -280,6 +298,7 @@
       .strip { padding: 14px 22px; gap: 12px; }
       .recognition, .approach-copy { padding: 48px 22px; }
       .cycle { padding: 46px 22px 34px; }
+      .pathways { padding: 46px 22px; }
       .recognition-layout { gap: 26px; }
       .recognition h2, .approach-copy h2 { font-size: clamp(34px, 10vw, 42px); line-height: 1.07; }
       .recognition-copy { padding: 4px 0 4px 19px; }
@@ -287,6 +306,7 @@
       .approach-photo { min-height: 300px; }
       .approach-statement { font-size: 23px !important; line-height: 1.32 !important; }
       .cycle-heading h2 { font-size: 36px; line-height: 1.08; }
+      .pathways-heading h2 { font-size: 36px; line-height: 1.08; }
       .offers-heading h2 { max-width: 320px; font-size: 34px; line-height: 1.08; text-wrap: pretty; }
       .cycle-grid { margin-top: 24px; }
       .cycle-step { display: grid; grid-template-columns: 32px minmax(0,1fr); column-gap: 12px; row-gap: 7px; padding: 20px 18px; }
@@ -315,6 +335,7 @@
     <div class="nav-links">
       <a href="./" class="active" aria-current="page">Home</a>
       <a href='/about'>About Me</a>
+      <a href="/resources">Resources</a>
       <a href="/clinical-breakdowns">Practice Library</a>
       <a href="https://www.skool.com/the-confident-clinician-1929/about" target="_blank" rel="noopener">Community</a>
       <a class='nav-cta' href='/access'>Member Access</a>
@@ -391,11 +412,23 @@
     </div>
   </section>
 
+  <section class="pathways" data-screen-label="Choose Your Starting Point">
+    <div class="pathways-inner">
+      <div class="pathways-heading">
+        <p class="section-label">Choose Your Starting Point</p>
+        <h2>Learn something. Practice it. Keep building.</h2>
+        <p>Start with the kind of support you need today.</p>
+      </div>
+      <div class="pathways-grid">
+        <a class="pathway-card" href="/resources" data-journey="learn"><span class="pathway-kicker">Learn</span><h3>Read a practical guide</h3><p>Get clear, clinically grounded guidance for a question or stuck point.</p><span class="pathway-link">Explore resources</span></a>
+        <a class="pathway-card" href="/clinical-breakdowns" data-journey="practice"><span class="pathway-kicker">Practice</span><h3>Work through a case</h3><p>Choose a response, compare the reasoning, and notice what you would try.</p><span class="pathway-link">Open the Practice Library</span></a>
+        <a class="pathway-card" href="/clinical-confidence-lab" data-journey="build"><span class="pathway-kicker">Build</span><h3>Strengthen your process</h3><p>Use the four-week Lab to build a clinical thinking process you can trust.</p><span class="pathway-link">Explore the 4 Week Lab</span></a>
+      </div>
+    </div>
+  </section>
+
   <!-- OFFERS -->
   <section data-screen-label="Offers">
-    <div class="offers-heading">
-      <p class="section-label">Choose Your Starting Point</p>
-    </div>
     <div class="offers">
       <div class="offer-main">
         <p class="offer-kicker-light">Four Weeks of Practical Skill Development</p>
