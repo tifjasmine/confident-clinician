@@ -36,7 +36,7 @@
         <div class="card-labels"><span class="type-label">${escape(item.number)} · ${escape(item.category)}</span>${item.roundTwoEnabled ? '<span class="challenge-label">Two-Round Challenge</span>' : ""}</div>
         <h2>${escape(item.title)}</h2>
         <p>${escape(item.summary)}</p>
-        <a class="card-link" href="/clinical-breakdowns/${encodeURIComponent(item.slug)}">${caseLab ? "Enter the case" : "Try the response check"} →</a>
+        <a class="card-link" href="/clinical-breakdowns/${encodeURIComponent(item.slug)}/">${caseLab ? "Enter the case" : "Try the response check"} →</a>
       </article>`;
     }).join("") : `<div class="empty"><h2>${query ? "No exercises match that search." : "This folder is being prepared."}</h2><p>${query ? "Try a broader clinical topic." : "New practice exercises will appear here once they are published."}</p></div>`;
   };
