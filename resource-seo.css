@@ -39,6 +39,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",serif;font-weight:500;line-height:1.1;
 .breadcrumbs a{color:rgba(246,241,232,.86);text-decoration:none}
 .breadcrumbs a:hover{color:#fff}
 .article-header{margin-top:-1px;padding:1px 0 54px}
+.article-header:has(+ .article-figure){padding-bottom:44px}
 .article-header .eyebrow{color:#e68a6f}
 .article-header h1{max-width:760px;margin:0;font-size:clamp(40px,5vw,60px);line-height:1.03;letter-spacing:-.015em;text-wrap:balance}
 .article-deck{max-width:640px;margin:22px 0 0;color:rgba(246,241,232,.86);font:400 18px/1.6 Jost,sans-serif}
@@ -108,4 +109,23 @@ h1,h2,h3{font-family:"Cormorant Garamond",serif;font-weight:500;line-height:1.1;
 @media(max-width:600px){
   main .article-callout p{font-size:23px!important;line-height:1.3!important}
   main .breadcrumbs{font-size:12px!important;line-height:1.5!important}
+}
+
+/* Brand photos */
+.resource-hero-inner.has-photo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:52px;align-items:center;width:min(100%,1080px)}
+.resource-hero-figure{margin:0}
+.resource-hero-figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.resource-card.has-photo{grid-template-rows:auto auto auto 1fr auto;padding-top:0;border-top:0}
+.resource-card-photo{display:block;margin:0 -30px 22px;border-bottom:3px solid var(--terra);overflow:hidden}
+.resource-card-photo img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;transition:transform .5s ease}
+.resource-card:hover .resource-card-photo img{transform:scale(1.03)}
+.article-figure{position:relative;margin:-1px 0 0}
+.article-figure::before{content:"";position:absolute;top:0;height:50%;left:-100vmax;right:-100vmax;background:var(--band);z-index:-1}
+.article-figure img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;box-shadow:0 20px 50px rgba(41,61,48,.18)}
+.article{position:relative;z-index:0}
+@media(max-width:760px){
+  .resource-hero-inner.has-photo{grid-template-columns:1fr;gap:30px}
+  .resource-hero-figure img{aspect-ratio:16/10}
+  .resource-card-photo{margin:0 -22px 18px}
+  .article-figure img{aspect-ratio:16/10}
 }
