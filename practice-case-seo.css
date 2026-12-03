@@ -45,7 +45,4 @@
   .case-cta { grid-template-columns: 1fr; gap: 20px; }
   .case-lede { font-size: 17px; }
   .case-page .exercise-meta span + span::before { display: none; }
-  .case-page .nav { flex-direction: column; gap: 10px; padding: 16px 16px 10px; }
-  .case-page .nav-links { flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
-  .case-page .nav-links a.active:not(.nav-lab)::after { bottom: -4px; }
 }
