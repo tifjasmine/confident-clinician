@@ -1,0 +1,41 @@
+{
+  "publicPages": [
+    "index.html",
+    "about.html",
+    "clinical-confidence-lab.html",
+    "clinical-breakdowns.html",
+    "clinical-breakdowns/nothing-is-changing/index.html",
+    "clinical-breakdowns/client-didnt-do-homework-again/index.html",
+    "clinical-breakdowns/boundaries-and-guilt/index.html",
+    "resources.html",
+    "resources/clinical-confidence-new-therapists.html",
+    "resources/therapy-session-structure.html",
+    "resources/what-to-say-in-therapy.html",
+    "resources/therapist-imposter-syndrome.html",
+    "imposterguidebook.html"
+  ],
+  "protectedPages": [
+    "access.html",
+    "create-account.html",
+    "member-account.html",
+    "portal.html",
+    "reset-password.html",
+    "forgot-password.html",
+    "practice-admin.html",
+    "practice-exercise.html",
+    "program.html",
+    "workshop.html",
+    "mini-playbook.html",
+    "official-playbook.html",
+    "course/index.html",
+    "course/admin.html",
+    "course/lab-v6.html",
+    "course/lab-2026-preview.html",
+    "course/lab-structure-preview.html",
+    "course/practice-admin.html",
+    "course/set-password.html",
+    "five-skills-access.html",
+    "finding-focal-point-access.html",
+    "what-to-say-access.html"
+  ]
+}

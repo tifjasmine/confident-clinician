@@ -142,6 +142,11 @@
   status = 200
 
 [[redirects]]
+  from = "/practice-exercise"
+  to = "/practice-exercise.html"
+  status = 200
+
+[[redirects]]
   from = "/clinical-breakdowns/:slug"
   to = "/practice-exercise.html?slug=:slug"
   status = 200
