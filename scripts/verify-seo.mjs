@@ -44,7 +44,7 @@ for (const url of urls) {
   }
 }
 
-for (const required of ['robots.txt', 'sitemap.xml', '404.html', 'favicon-48.png', 'apple-touch-icon.png']) {
+for (const required of ['robots.txt', 'sitemap.xml', 'llms.txt', '404.html', 'favicon-48.png', 'apple-touch-icon.png']) {
   if (!fs.existsSync(path.join(root, required))) errors.push(`Missing required SEO file: ${required}`);
 }
 
