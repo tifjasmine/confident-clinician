@@ -1,6 +1,6 @@
 # SEO + AI Discovery Review — Preview Only
 
-Prepared December 2, 2026. Nothing in this work is approved for production until Tiffany reviews it.
+Prepared December 2, 2026. Tiffany approved the clinical copy and citations for production preparation on December 2, 2026. Production publishing still requires explicit approval.
 
 ## What is public in this preview
 
@@ -23,7 +23,7 @@ Review every new page under `clinical-breakdowns/*/index.html`, especially:
 - educational disclaimers;
 - the boundary between the free sample and the paid Lab.
 
-The preview displays a review banner on all three pages so draft clinical copy cannot be mistaken for approved production content.
+The preview review notices were removed after Tiffany approved the clinical copy and citations.
 
 ## Citations requiring Tiffany’s approval
 
@@ -34,8 +34,7 @@ These links provide professional context only. The pages do not claim that eithe
 
 ## After Tiffany approves production
 
-1. Remove the visible review banners from the three case pages.
-2. Publish through the normal production workflow only after explicit approval.
-3. Submit the updated sitemap in Google Search Console and Bing Webmaster Tools.
-4. Request indexing for the Practice Library landing page and the three approved case pages.
-5. Continue earning authority through useful original resources, professional profiles, community posts, podcast/workshop appearances, and genuine third-party links. No code change can manufacture trustworthy backlinks.
+1. Publish through the normal production workflow only after explicit approval.
+2. Submit the updated sitemap in Google Search Console and Bing Webmaster Tools.
+3. Request indexing for the Practice Library landing page and the three approved case pages.
+4. Continue earning authority through useful original resources, professional profiles, community posts, podcast/workshop appearances, and genuine third-party links. No code change can manufacture trustworthy backlinks.
