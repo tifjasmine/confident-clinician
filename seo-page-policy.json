@@ -13,7 +13,11 @@
     "resources/therapy-session-structure.html",
     "resources/what-to-say-in-therapy.html",
     "resources/therapist-imposter-syndrome.html",
-    "imposterguidebook.html"
+    "imposterguidebook.html",
+    "practice-challenge.html",
+    "stuck-spot-quiz.html",
+    "practice-packs.html",
+    "supervisor-toolkit.html"
   ],
   "protectedPages": [
     "access.html",

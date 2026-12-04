@@ -77,3 +77,5 @@
 .case-page .exercise-shell{padding-top:0}
 .case-hero-inner{padding-bottom:44px}
 @media(max-width:760px){.case-figure img{aspect-ratio:16/10}.case-hero-inner{padding-bottom:30px}}
+.case-cta-challenge{margin-top:6px!important;font-size:14px!important;color:var(--ink)}
+.case-cta-challenge a{color:var(--rust);font-weight:600;text-underline-offset:3px}
