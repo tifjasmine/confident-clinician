@@ -38,6 +38,19 @@ for (const file of files) {
   if (eventsCount !== 1) failures.push(`${name}: expected one analytics-events script, found ${eventsCount}`);
 }
 
+const analyticsSource = await readFile(join(rootPath, 'analytics-events.js'), 'utf8');
+for (const eventName of ['homepage_pathway_click', 'member_login_click', 'resource_to_practice_click', 'resource_to_lab_click', 'practice_to_lab_click']) {
+  if (!analyticsSource.includes(`'${eventName}'`)) failures.push(`analytics-events.js: missing ${eventName}`);
+}
+
+const practiceSource = await readFile(join(rootPath, 'clinical-breakdowns.js'), 'utf8');
+if (!practiceSource.includes('practice_email_opt_in')) failures.push('clinical-breakdowns.js: missing practice_email_opt_in');
+
+for (const page of ['index.html', 'clinical-confidence-lab.html']) {
+  const source = await readFile(join(rootPath, page), 'utf8');
+  if (!source.includes("'waitlist_submission'")) failures.push(`${page}: missing waitlist_submission`);
+}
+
 if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);

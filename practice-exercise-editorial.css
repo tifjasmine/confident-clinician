@@ -1,0 +1,90 @@
+/* Interactive exercise page: editorial look matching the public case pages.
+   Loaded after practice-library.css + practice-library-refined.css on practice-exercise.html only.
+   Styling only; markup comes from practice-exercise.js. */
+.exercise-page { --band: var(--ink); --card: #fffdf9; }
+.exercise-page .exercise-shell { width: min(860px, calc(100% - 44px)); max-width: none; padding: 0 0 88px; }
+
+/* Dark title band (full-bleed behind back link, status and heading) */
+.exercise-page .back-link,
+.exercise-page [data-page-status],
+.exercise-page .exercise-head { background: none; border-image: conic-gradient(var(--band) 0 0) fill 0 / / 0 100vmax; margin-top: -1px; }
+.exercise-page .back-link { display: block; margin: 0; padding: 40px 0 36px; color: rgba(246, 241, 232, .72); font-size: 11px; text-decoration: none; }
+.exercise-page .back-link:hover { color: var(--paper); }
+.exercise-page [data-page-status] { margin: 0; padding: 0 0 12px; color: rgba(246, 241, 232, .7); }
+.exercise-page [data-page-status]:empty { display: none; }
+.exercise-page .exercise-head { margin: 0; padding: 1px 0 56px; color: var(--paper); }
+.exercise-page .exercise-head .eyebrow { margin: 0 0 16px; color: #e68a6f; }
+.exercise-page .exercise-head h1 { max-width: 780px; margin: 0; color: var(--paper); font: 500 clamp(40px, 5vw, 60px)/1.03 "Cormorant Garamond", serif; letter-spacing: -.015em; text-wrap: balance; }
+.exercise-page .challenge-label { display: inline-block; margin-top: 20px; padding: 5px 10px; border: 1px solid #e68a6f; color: #e68a6f; }
+
+/* Open sections instead of boxed cards */
+.exercise-page .moment,
+.exercise-page .reveal-section { margin: 0; padding: 46px 0 44px; background: none; border: 0; border-bottom: 1px solid var(--line); box-shadow: none; }
+.exercise-page .moment h2,
+.exercise-page .reveal-section h2 { margin: 0 0 14px; font: 500 clamp(30px, 3.2vw, 38px)/1.1 "Cormorant Garamond", serif; color: var(--ink); }
+.exercise-page .format-kicker,
+.exercise-page .reveal-section > .eyebrow { margin: 0 0 12px; color: var(--rust); font-size: 11px; font-weight: 600; letter-spacing: .18em; }
+.exercise-page .exercise-intro { max-width: 680px; margin: 0 0 8px; color: var(--sage); font-size: 16px; }
+.exercise-page .round-two::before { margin-bottom: 10px; }
+
+/* Scenario as body text; spoken lines in serif italic */
+.exercise-page .quote-block { margin: 26px 0 0; padding: 4px 0 4px 26px; border: 0; border-left: 2px solid var(--rust); background: none; }
+.exercise-page .quote-block span { margin-bottom: 8px; color: var(--rust); font-size: 11px; font-weight: 600; letter-spacing: .16em; }
+.exercise-page .quote-block blockquote { margin: 0; color: var(--ink); font: italic 500 clamp(23px, 2.5vw, 29px)/1.38 "Cormorant Garamond", serif; letter-spacing: 0; }
+.exercise-page .case-lab .quote-block:not(.client-turn) { padding-left: 0; border-left: 0; }
+.exercise-page .case-lab .quote-block:not(.client-turn) span { color: var(--sage); }
+.exercise-page .case-lab .quote-block:not(.client-turn) blockquote { font: 400 17px/1.7 Jost, sans-serif; }
+.exercise-page .response-check .quote-block + .quote-block { border-left-color: var(--sage); }
+.exercise-page .response-check .quote-block + .quote-block span { color: var(--sage); }
+
+/* Answering */
+.exercise-page .participation { margin-top: 36px; padding-top: 30px; border-top: 1px solid var(--line); }
+.exercise-page .participation label[for] { margin-bottom: 14px; font: 500 clamp(22px, 2.2vw, 26px)/1.25 "Cormorant Garamond", serif; color: var(--ink); }
+.exercise-page .choices { gap: 10px; margin: 0 0 18px; }
+.exercise-page .choice { display: grid; grid-template-columns: auto 1fr; font-weight: 400; align-items: start; gap: 14px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); font-size: 16px; line-height: 1.55; transition: border-color .15s, box-shadow .15s; }
+.exercise-page .choice:hover { border-color: rgba(41, 61, 48, .45); }
+.exercise-page .choice:has(input:checked) { border-color: var(--rust); box-shadow: inset 3px 0 0 var(--rust); background: var(--card); }
+.exercise-page .choice input { margin-top: 4px; accent-color: var(--rust); }
+.exercise-page .choice strong { color: var(--rust); font-weight: 600; }
+.exercise-page .answer-box { background: var(--card); border: 1px solid var(--line); font-size: 16px; }
+.exercise-page .answer-box:focus { outline: 2px solid rgba(202, 109, 81, .35); outline-offset: 1px; border-color: var(--rust); }
+.exercise-page .privacy-note { font-size: 13px; }
+.exercise-page .hint summary { color: var(--ink); font-size: 15px; }
+.exercise-page .submit-row .button { background: var(--rust); }
+.exercise-page .submit-row .button:not([disabled]):hover { background: #a9513b; }
+
+/* Breakdown */
+.exercise-page .your-thinking { padding: 20px 22px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--rust); }
+.exercise-page .your-thinking.compact { margin-bottom: 4px; }
+.exercise-page .alternatives,
+.exercise-page .case-analysis { gap: 12px; margin-top: 6px; }
+.exercise-page .alternative,
+.exercise-page .case-analysis article { padding: 22px 24px; background: var(--card); border: 1px solid var(--line); }
+.exercise-page .alternative h3,
+.exercise-page .case-analysis h3 { margin: 0 0 8px; font: 500 24px/1.15 "Cormorant Garamond", serif; color: var(--ink); }
+.exercise-page .alternative blockquote { margin: 6px 0 12px; font: italic 500 21px/1.4 "Cormorant Garamond", serif; color: var(--ink); }
+.exercise-page .case-analysis strong,
+.exercise-page .alternative strong { color: var(--rust); font-weight: 600; }
+.exercise-page .preferred-start { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--rust); }
+.exercise-page .teaching-point { padding-left: 56px; }
+.exercise-page .teaching-point:before { font: 500 22px/1 "Cormorant Garamond", serif; }
+
+.exercise-page .reveal-section.lesson { margin-top: 44px; padding: clamp(30px, 4vw, 46px); background: var(--ink); border: 0; color: var(--paper); }
+.exercise-page .reveal-section.lesson h2 { color: var(--paper); }
+.exercise-page .reveal-section.lesson > .eyebrow { color: #e68a6f; }
+
+.exercise-page .signup-card { margin-top: 44px; background: var(--card); }
+.exercise-page .community-band { margin-top: 16px; }
+.exercise-page .reveal > .privacy-note { margin-top: 28px; }
+
+@media (max-width: 760px) {
+  .exercise-page .exercise-shell { width: calc(100% - 40px); padding-bottom: 56px; }
+  .exercise-page .back-link { padding: 26px 0 24px; }
+  .exercise-page .exercise-head { padding-bottom: 40px; }
+  .exercise-page .exercise-head h1 { font-size: 38px; }
+  .exercise-page .moment, .exercise-page .reveal-section { padding: 34px 0; }
+  .exercise-page .quote-block { padding-left: 18px; }
+  .exercise-page .quote-block blockquote { font-size: 22px; }
+  .exercise-page .choice { padding: 15px 16px; }
+  .exercise-page .alternative, .exercise-page .case-analysis article { padding: 18px; }
+}

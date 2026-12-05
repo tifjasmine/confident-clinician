@@ -1,13 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://theconfidentclinician.me/</loc><lastmod>2026-10-14</lastmod></url>
-  <url><loc>https://theconfidentclinician.me/about</loc><lastmod>2026-10-14</lastmod></url>
-  <url><loc>https://theconfidentclinician.me/clinical-confidence-lab</loc><lastmod>2026-10-14</lastmod></url>
-  <url><loc>https://theconfidentclinician.me/clinical-breakdowns</loc><lastmod>2026-10-21</lastmod></url>
-  <url><loc>https://theconfidentclinician.me/resources</loc><lastmod>2026-10-14</lastmod></url>
-  <url><loc>https://theconfidentclinician.me/resources/clinical-confidence-new-therapists</loc><lastmod>2026-10-14</lastmod></url>
-  <url><loc>https://theconfidentclinician.me/resources/therapy-session-structure</loc><lastmod>2026-10-14</lastmod></url>
-  <url><loc>https://theconfidentclinician.me/resources/what-to-say-in-therapy</loc><lastmod>2026-10-14</lastmod></url>
-  <url><loc>https://theconfidentclinician.me/resources/therapist-imposter-syndrome</loc><lastmod>2026-10-14</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/about</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/clinical-confidence-lab</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/clinical-breakdowns</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/clinical-breakdowns/nothing-is-changing/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/clinical-breakdowns/client-didnt-do-homework-again/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/clinical-breakdowns/boundaries-and-guilt/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/resources</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/resources/client-says-therapy-is-not-working</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/resources/clinical-confidence-new-therapists</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/resources/therapy-session-structure</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/resources/what-to-say-in-therapy</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://theconfidentclinician.me/resources/therapist-imposter-syndrome</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://theconfidentclinician.me/imposterguidebook</loc><lastmod>2026-10-14</lastmod></url>
+  <url>
+    <loc>https://theconfidentclinician.me/practice-challenge</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://theconfidentclinician.me/stuck-spot-quiz</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://theconfidentclinician.me/practice-packs</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://theconfidentclinician.me/supervisor-toolkit</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
 </urlset>

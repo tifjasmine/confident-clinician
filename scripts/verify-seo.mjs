@@ -6,6 +6,7 @@ const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
 const errors = [];
 const canonicals = new Map();
+const policy = JSON.parse(fs.readFileSync(path.join(root, 'seo-page-policy.json'), 'utf8'));
 
 function fileForUrl(url) {
   const pathname = new URL(url).pathname.replace(/\/$/, '');
@@ -43,8 +44,32 @@ for (const url of urls) {
   }
 }
 
-for (const required of ['robots.txt', 'sitemap.xml', '404.html', 'favicon-48.png', 'apple-touch-icon.png']) {
+for (const required of ['robots.txt', 'sitemap.xml', 'llms.txt', '404.html', 'favicon-48.png', 'apple-touch-icon.png']) {
   if (!fs.existsSync(path.join(root, required))) errors.push(`Missing required SEO file: ${required}`);
+}
+
+for (const relative of policy.publicPages) {
+  const file = path.join(root, relative);
+  if (!fs.existsSync(file)) {
+    errors.push(`Public policy page is missing: ${relative}`);
+    continue;
+  }
+  const html = fs.readFileSync(file, 'utf8');
+  if (/name=["']robots["'][^>]*noindex/i.test(html)) errors.push(`Public policy page is noindex: ${relative}`);
+  const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)/i)?.[1];
+  if (!canonical || !urls.includes(canonical)) errors.push(`Public policy page is absent from sitemap: ${relative}`);
+}
+
+for (const relative of policy.protectedPages) {
+  const file = path.join(root, relative);
+  if (!fs.existsSync(file)) {
+    errors.push(`Protected policy page is missing: ${relative}`);
+    continue;
+  }
+  const html = fs.readFileSync(file, 'utf8');
+  if (!/name=["']robots["'][^>]*noindex/i.test(html)) errors.push(`Protected page must stay noindex: ${relative}`);
+  const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)/i)?.[1];
+  if (canonical && urls.includes(canonical)) errors.push(`Protected page appears in sitemap: ${relative}`);
 }
 
 if (errors.length) {

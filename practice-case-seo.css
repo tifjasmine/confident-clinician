@@ -1,0 +1,81 @@
+/* Public practice-case pages. Builds on practice-library.css + practice-library-refined.css
+   (nav, footer, buttons, tokens) with a cleaner editorial layout. */
+.case-page { background: var(--paper); }
+
+/* Hero band: gives the page weight */
+.case-hero { background: var(--ink); color: var(--paper); }
+.case-hero-inner { width: min(860px, calc(100% - 44px)); margin: auto; padding: 40px 0 56px; }
+.case-hero .back-link { margin-bottom: 40px; color: rgba(246, 241, 232, .72); text-decoration: none; font-size: 11px; }
+.case-hero .back-link:hover { color: var(--paper); }
+.case-hero .eyebrow { margin-bottom: 16px; color: #e68a6f; }
+.case-hero h1 { max-width: 780px; margin: 0; font: 500 clamp(40px, 5.2vw, 62px)/1.02 "Cormorant Garamond", serif; letter-spacing: -.015em; text-wrap: balance; color: var(--paper); }
+.case-lede { max-width: 640px; margin: 22px 0 0; font: 400 18px/1.6 Jost, sans-serif; color: rgba(246, 241, 232, .86); }
+.case-hero .exercise-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 28px 0 0; padding-top: 20px; border-top: 1px solid rgba(246, 241, 232, .16); color: rgba(246, 241, 232, .62); font-size: 13px; letter-spacing: .02em; }
+.case-hero .exercise-meta a { color: #e68a6f; font-weight: 500; text-decoration: none; }
+
+/* Body: open sections, no boxed cards */
+.case-page .exercise-shell { width: min(860px, calc(100% - 44px)); max-width: none; padding: 20px 0 88px; }
+.case-section { padding: 44px 0; border-bottom: 1px solid var(--line); }
+.case-section h2 { margin: 0 0 18px; font: 500 clamp(30px, 3.2vw, 38px)/1.1 "Cormorant Garamond", serif; }
+.case-section > p { max-width: 720px; margin: 0; font-size: 17px; line-height: 1.7; }
+
+.case-page .quote-block { margin: 26px 0 0; padding: 4px 0 4px 26px; border: 0; border-left: 2px solid var(--rust); background: none; }
+.case-page .quote-block + .quote-block { margin-top: 26px; border-left-color: var(--sage); }
+.case-page .quote-block span { margin-bottom: 8px; color: var(--rust); font-size: 11px; font-weight: 600; letter-spacing: .16em; }
+.case-page .quote-block + .quote-block span { color: var(--sage); }
+.case-page .quote-block blockquote { margin: 0; font: italic 500 clamp(24px, 2.6vw, 30px)/1.38 "Cormorant Garamond", serif; color: var(--ink); }
+.case-cue { margin-top: 22px !important; color: var(--sage); font-size: 15px !important; }
+
+.cue-list { display: grid; margin: 0; padding: 0; list-style: none; counter-reset: cue; }
+.cue-list li { position: relative; padding: 16px 0 16px 52px; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.6; counter-increment: cue; }
+.cue-list li:first-child { border-top: 0; padding-top: 2px; }
+.cue-list li::before { content: counter(cue, decimal-leading-zero); position: absolute; left: 0; font: 500 22px/1.1 "Cormorant Garamond", serif; color: var(--rust); }
+.cue-list li:first-child::before { top: 0; }
+.cue-list li:not(:first-child)::before { top: 16px; }
+
+/* Clinical question: the anchor moment */
+.case-question { margin: 44px 0 0; padding: clamp(30px, 4vw, 46px); background: var(--rust); color: #fff; }
+.case-question .eyebrow { margin: 0 0 14px; color: rgba(255, 255, 255, .82); }
+.case-question-text { max-width: 700px; margin: 0; font: 500 clamp(26px, 3vw, 34px)/1.25 "Cormorant Garamond", serif; }
+
+/* Call to action */
+.case-cta { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center; margin-top: 48px; padding: 34px; background: #fffdf9; border: 1px solid var(--line); }
+.case-cta h2 { margin: 0 0 8px; font: 500 clamp(30px, 3vw, 36px)/1.08 "Cormorant Garamond", serif; }
+.case-cta p { margin: 0; font-size: 16px; }
+.case-cta-actions { display: grid; gap: 10px; }
+.case-cta-actions .button { width: 100%; background: var(--ink); }
+.case-cta-actions .button:hover { background: #1c2b21; }
+.case-cta-actions .button-outline { background: transparent; border: 1px solid var(--ink); color: var(--ink); }
+.case-cta-actions .button-outline:hover { background: var(--ink); color: var(--paper); }
+.case-cta-note { color: var(--sage); font-size: 13px !important; line-height: 1.5; }
+
+.case-source { margin-top: 36px; color: var(--sage); font-size: 13px; line-height: 1.6; }
+.case-source .answer-label { margin-bottom: 6px; }
+.case-source p { margin: 0; max-width: 720px; }
+.case-source a { color: var(--ink); text-underline-offset: 3px; }
+
+.review-note { margin: 0 0 22px; padding: 8px 12px; border: 1px dashed #e68a6f; color: #f0b09c; font-size: 12px; font-weight: 600; letter-spacing: .03em; }
+
+@media (max-width: 760px) {
+  .case-hero-inner { width: calc(100% - 40px); padding: 28px 0 42px; }
+  .case-hero .back-link { margin-bottom: 26px; }
+  .case-hero h1 { font-size: 40px; }
+  .case-lede { font-size: 17px; }
+  .case-page .exercise-shell { width: calc(100% - 40px); }
+  .case-section { padding: 34px 0; }
+  .case-page .quote-block { padding-left: 18px; }
+  .case-cta { grid-template-columns: 1fr; gap: 22px; padding: 26px 22px; }
+  .cue-list li { padding-left: 44px; }
+}
+.case-cta .eyebrow { margin: 0 0 10px; font-size: 11px; letter-spacing: .18em; }
+
+/* Brand photo bridging the hero band */
+.case-page .exercise-shell{position:relative;z-index:0}
+.case-figure{position:relative;margin:0;padding:0}
+.case-figure::before{content:"";position:absolute;top:0;height:50%;left:-100vmax;right:-100vmax;background:var(--ink);z-index:-1}
+.case-figure img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;box-shadow:0 20px 50px rgba(41,61,48,.18)}
+.case-page .exercise-shell{padding-top:0}
+.case-hero-inner{padding-bottom:44px}
+@media(max-width:760px){.case-figure img{aspect-ratio:16/10}.case-hero-inner{padding-bottom:30px}}
+.case-cta-challenge{margin-top:6px!important;font-size:14px!important;color:var(--ink)}
+.case-cta-challenge a{color:var(--rust);font-weight:600;text-underline-offset:3px}

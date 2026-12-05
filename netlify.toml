@@ -4,6 +4,12 @@
   command = "node scripts/verify-social-previews.mjs && node scripts/verify-seo.mjs && node scripts/verify-analytics.mjs && node scripts/verify-internal-links.mjs"
 
 [[headers]]
+  for = "/downloads/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "private, max-age=0"
+
+[[headers]]
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
@@ -18,7 +24,7 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Permissions-Policy = "camera=(), microphone=(self), geolocation=()"
 
 [[redirects]]
   from = "/imposterguidebook"
@@ -102,7 +108,7 @@
 
 [[redirects]]
   from = "/course/lab/"
-  to = "/course/lab-2026-preview.html"
+  to = "/course/lab-v6.html"
   status = 200
 
 [[redirects]]
@@ -116,6 +122,16 @@
   status = 200
 
 [[redirects]]
+  from = "/lab-video"
+  to = "/lab-video.html"
+  status = 200
+
+[[redirects]]
+  from = "/lab-video/"
+  to = "/lab-video.html"
+  status = 200
+
+[[redirects]]
   from = "/clinical-breakdowns"
   to = "/clinical-breakdowns.html"
   status = 200
@@ -123,6 +139,11 @@
 [[redirects]]
   from = "/clinical-breakdowns/"
   to = "/clinical-breakdowns.html"
+  status = 200
+
+[[redirects]]
+  from = "/practice-exercise"
+  to = "/practice-exercise.html"
   status = 200
 
 [[redirects]]

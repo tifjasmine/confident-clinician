@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-R4CT95G3TD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-R4CT95G3TD');
+</script>
+<script src="/analytics-events.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What’s Your Stuck Spot? Therapist Quiz | Confident Clinician</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="description" content="A free 2-minute quiz for newer therapists. Find out where your confidence gets stuck in session, and what to try this week.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Confident Clinician">
+  <meta property="og:title" content="What’s Your Stuck Spot? A Quiz for Therapists">
+  <meta property="og:description" content="A free 2-minute quiz for newer therapists. Find out where your confidence gets stuck in session, and what to try this week.">
+  <meta property="og:url" content="https://theconfidentclinician.me/stuck-spot-quiz">
+  <meta property="og:image" content="https://theconfidentclinician.me/confident-clinician-social.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="What’s Your Stuck Spot? A Quiz for Therapists">
+  <meta name="twitter:description" content="A free 2-minute quiz for newer therapists. Find out where your confidence gets stuck in session, and what to try this week.">
+  <meta name="twitter:image" content="https://theconfidentclinician.me/confident-clinician-social.png">
+    <link rel="canonical" href="https://theconfidentclinician.me/stuck-spot-quiz">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/challenge.css?v=4">
+  <style>
+    body{min-height:100vh}
+    .qtop{background:radial-gradient(circle at 15% 0%,#34493B,#2A3C2F 55%,#22322a);color:var(--cream);padding:20px 0 26px}
+    .qtop .brand{color:var(--cream);text-decoration:none}
+    .intro{padding:34px 0 10px}
+    .intro .pill{display:inline-block;background:var(--terra);color:#fff;border-radius:999px;padding:8px 16px;font-weight:600;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+    .intro h1{font-size:48px;margin-top:16px;color:var(--cream)}.intro h1 em{color:var(--peach)}
+    .intro p{margin-top:12px;font-size:18px;opacity:.92}
+    .types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
+    .types span{background:rgba(246,242,235,.08);border:1px solid rgba(246,242,235,.2);border-radius:14px;padding:10px 12px;font:600 18px "Cormorant Garamond",serif}
+    #stage{padding:26px 0 60px}
+    .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--terra);transition:width .3s}
+    .qn{margin-top:14px}.qq{font-size:30px;margin:6px 0 16px}
+    .opts .opt{font-family:Jost,sans-serif;font-weight:500;font-size:16px;line-height:1.45}
+    .opts .opt.on{border-color:var(--terra);box-shadow:inset 4px 0 0 var(--terra)}
+    .back{margin-top:14px}
+    .gate{background:var(--forest);color:var(--cream);border-radius:28px;padding:26px 22px}
+    .gate h2{font-size:38px}.gate h2 em{color:var(--peach)}
+    .gate input{width:100%;border:0;border-radius:14px;background:var(--cream);padding:15px 16px;font:400 17px Jost,sans-serif;color:var(--forest);margin-top:10px}
+    .gate .btn{width:100%}.gate .msg{margin-top:10px;color:var(--peach);font-size:15px}.gate .fine{margin-top:10px;font-size:13px;opacity:.7;text-align:center}
+    .hp{position:absolute;left:-9999px}
+    .res .kick{margin-top:4px}.res h2{font-size:52px;margin:6px 0 10px}.res h2 em{color:var(--terra)}
+    .res .tagl{font-size:19px;color:var(--ink)}
+    .labcard .price{margin-top:10px}
+    .blk{margin-top:18px;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:18px 20px}
+    .blk h3{font-size:26px;margin:4px 0 6px}
+    .blk ul{list-style:none;display:grid;gap:8px;margin-top:6px}.blk li{position:relative;padding-left:22px;font-size:16px}
+    .blk li:before{content:"";position:absolute;left:4px;top:.65em;width:7px;height:7px;border-radius:50%;background:var(--terra)}
+    .blk ol{counter-reset:t;list-style:none;display:grid;gap:10px;margin-top:6px}.blk ol li{padding-left:36px}
+    .blk ol li:before{counter-increment:t;content:counter(t);width:24px;height:24px;top:.1em;left:0;background:var(--forest);color:var(--peach);display:grid;place-items:center;font:600 13px Jost,sans-serif}
+    .str{background:#FBEDE5;border-color:#F0D3C3}
+    .labcard{margin-top:26px}
+    .others{margin-top:22px;font-size:14px;color:var(--olive)}
+  </style>
+</head>
+<body>
+  <header class="qtop"><div class="wrap">
+    <a class="brand" href="/">The Confident Clinician</a>
+    <div class="intro" id="intro">
+      <span class="pill">Free · 2-minute quiz</span>
+      <h1>What’s your <em>stuck spot</em>?</h1>
+      <p>Every newer therapist has a place where their confidence gets stuck in session. Answer 10 quick questions to find yours, plus what to try this week.</p>
+      <div class="types"><span>The Overthinker</span><span>The Peacekeeper</span><span>The Perfectionist</span><span>The Second-Guesser</span></div>
+      <button class="btn" type="button" id="start">Start the quiz →</button>
+    </div>
+  </div></header>
+  <main class="wrap" id="stage"></main>
+  <footer><div class="wrap"><p>© The Confident Clinician · Professional education, not supervision, therapy, or crisis support.</p><p style="margin-top:8px"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a></p></div></footer>
+  <script src="/stuck-spot-quiz.js?v=2"></script>
+</body>
+</html>
